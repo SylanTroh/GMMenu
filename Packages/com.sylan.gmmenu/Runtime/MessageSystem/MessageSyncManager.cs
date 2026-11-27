@@ -1,6 +1,7 @@
 ﻿
 using System;
 using UdonSharp;
+using UnityEngine;
 using VRC.SDK3.Data;
 using VRC.SDKBase;
 
@@ -9,12 +10,24 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MessageSyncManager : GMMenuPart
     {
+        [SerializeField] private Transform messageTypesRoot;
+        private MessageType[] _messageTypes;
         private MessageData[] _sortedMessages = new MessageData[0];
         private MessageData _localMessageData = null;
         private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
 
         private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
+        void Start()
+        {
+            _messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
+        }
+
+        private MessageType GetMessageType(int index)
+        {
+            if (0 > index || index >= _messageTypes.Length) return null;
+            return _messageTypes[index];
+        }
         public void RegisterMessageData(VRCPlayerApi player, MessageData messageData)
         {
             if(player == Networking.LocalPlayer) _localMessageData = messageData;

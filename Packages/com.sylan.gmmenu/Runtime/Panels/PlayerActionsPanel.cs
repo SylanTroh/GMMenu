@@ -77,12 +77,12 @@ namespace Sylan.GMMenu
             if (!messageSyncManager.GetLocalMessageData().IsRead())
             {
                 status.text = PrintStatus(messageSyncManager.GetLocalMessageValue());
-                status.text += "Waiting for GM";
+                status.text += " Waiting for GM";
                 return;
             }
             if(Time.time-messageSyncManager.GetLocalMessageData().timeRead < 60.0f)
             {
-                status.text = "GM Present";
+                status.text = " GM Present";
                 return;
             }
             status.text = "";
@@ -94,15 +94,15 @@ namespace Sylan.GMMenu
                 case MessageData.MESSAGE_EMPTY:
                     return "";
                 case MessageData.MESSAGE_URGENT:
-                    return "Urgent assistance requested: ";
+                    return "Urgent assistance requested:";
                 case MessageData.MESSAGE_ROLL:
-                    return "Need a roll: ";
+                    return "Need a roll:";
                 case MessageData.MESSAGE_QUESTION:
-                    return "Question: ";
+                    return "Question:";
                 case MessageData.MESSAGE_SILENT:
-                    return "Join Silently: ";
+                    return "Join Silently:";
                 case MessageData.MESSAGE_GMRADIO:
-                    return "GM Radio requested: ";
+                    return "GM Radio requested:";
 
                 default:
                     return "Invalid Messge.";
