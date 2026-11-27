@@ -10,6 +10,8 @@ namespace Sylan.GMMenu
     public class MessageType : UdonSharpBehaviour
     {
         [SerializeField] private MessageCategory category;
+        [Tooltip("Lower means higher priority")]
+        [Range(0, 1000)]
         [SerializeField] private int priority;
 
         [SerializeField] private float expireAfterRead = 0.0f;

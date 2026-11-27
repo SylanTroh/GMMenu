@@ -23,7 +23,7 @@ namespace Sylan.GMMenu
             _messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
         }
 
-        private MessageType GetMessageType(int index)
+        internal MessageType GetMessageType(int index)
         {
             if (0 > index || index >= _messageTypes.Length) return null;
             return _messageTypes[index];
@@ -63,18 +63,14 @@ namespace Sylan.GMMenu
 
         public MessageData[] GetMessages() => _sortedMessages;
 
-        private int GetMessageRank(MessageData message)
+        private double GetMessageSortKey(MessageData message)
         {
-            if (message.message == MessageData.MESSAGE_URGENT)
-            {
-                if(!message.IsRead()) return 0;
-                return 1;
-            }
-            else
-            {
-                if(!message.IsRead()) return 2;
-                return 3;
-            }
+            MessageType type = GetMessageType(message.message);
+            double isRead = message.IsRead() ? 1e7 : 0.0;
+
+            if (type == null) return 1000D * 1e12 + isRead + message.timeReceived;
+            int priority = Mathf.Clamp(type.Priority,0,1000);
+            return priority * 1e12 + isRead + message.timeReceived;
         }
 
         private void SortMessages()
@@ -89,7 +85,7 @@ namespace Sylan.GMMenu
             {
                 var message = (MessageData)messageList[i].Reference;
                 if (message.message == MessageData.MESSAGE_NULL) continue;
-                keys[count] = GetMessageRank(message) * 10000000.0D + message.timeReceived;
+                keys[count] = GetMessageSortKey(message);
                 messages[count] = message;
                 count++;
             }

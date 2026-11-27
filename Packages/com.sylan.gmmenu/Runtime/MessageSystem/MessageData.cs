@@ -61,24 +61,9 @@ namespace Sylan.GMMenu
         }
         public string PrintMessage()
         {
-            switch (message)
-            {
-                case MESSAGE_EMPTY:
-                    return "";
-                case MESSAGE_URGENT:
-                    return Owner().displayName + " requires urgent assistance.";
-                case MESSAGE_ROLL:
-                    return Owner().displayName + " needs a roll.";
-                case MESSAGE_QUESTION:
-                    return Owner().displayName + " has a question.";
-                case MESSAGE_SILENT:
-                    return "Join " + Owner().displayName + " silently.";
-                case MESSAGE_GMRADIO:
-                    return Owner().displayName + " requests GM Radio.";
-
-                default:
-                    return "Invalid Messge.";
-            }
+            var type = _messageSyncManager.GetMessageType(message);
+            if(type == null) return "Invalid Message.";
+            return type.MessageText.Replace("{player}", Owner().displayName);
         }
         public bool IsRead()
         {
