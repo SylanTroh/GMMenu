@@ -14,8 +14,9 @@ namespace Sylan.GMMenu
         [Range(0, 1000)]
         [SerializeField] private int priority;
 
-        [SerializeField] private float expireAfterRead = 0.0f;
-        [SerializeField] private float expireAfterSent = 0.0f;
+        [SerializeField] private float expireAfterRead = 300f;
+        [SerializeField] private float expireAfterSent = 0f;
+        [SerializeField] private float statusExpireAfterRead = 60f;
 
         // You can use '{player}' in messageText to include the message sender's name
         [SerializeField] private string messageText;
@@ -26,6 +27,7 @@ namespace Sylan.GMMenu
         internal int Priority => priority;
         internal float ExpireAfterRead => expireAfterRead;
         internal float ExpireAfterSent => expireAfterSent;
+        internal float StatusExpireAfterRead => statusExpireAfterRead;
         internal string MessageText => messageText;
         internal string StatusText => statusText;
         internal GameObject HudIcon => hudIcon;
