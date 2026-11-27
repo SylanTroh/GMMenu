@@ -51,7 +51,7 @@ namespace Sylan.AudioManager
         [SerializeField] private bool voiceLowpass = false;
 
         //Key:playerID -> ref Radio Player Object
-        private readonly DataDictionary _radioObjectCache = new DataDictionary();
+        private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
         private readonly DataList _radioChannelAudioSettings = new DataList()
         {
@@ -78,7 +78,7 @@ namespace Sylan.AudioManager
         public void RegisterRadio(VRCPlayerApi player, Radio radio)
         {
             if (Networking.IsOwner(Networking.LocalPlayer, radio.gameObject)) _localRadio = radio;
-            GMMenu.Utils.PlayerObjectCache.RegisterPlayerObject(_radioObjectCache, player, radio);
+            GMMenu.Utils.PlayerObjectCache.RegisterPlayerObject(_playerObjectCache, player, radio);
         }
 
         public int GetLocalRadioChannel()
@@ -89,7 +89,7 @@ namespace Sylan.AudioManager
 
         public int GetPlayerRadioChannel(VRCPlayerApi player)
         {
-            if (GMMenu.Utils.PlayerObjectCache.GetPlayerObject(_radioObjectCache, player, out Radio radio))
+            if (GMMenu.Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out Radio radio))
             {
                 return radio.GetChannel();
             }
@@ -98,7 +98,7 @@ namespace Sylan.AudioManager
 
         public override void OnPlayerLeft(VRCPlayerApi player)
         {
-            GMMenu.Utils.PlayerObjectCache.DeregisterPlayerObject(_radioObjectCache,player);
+            GMMenu.Utils.PlayerObjectCache.DeregisterPlayerObject(_playerObjectCache,player);
         }
 
         //

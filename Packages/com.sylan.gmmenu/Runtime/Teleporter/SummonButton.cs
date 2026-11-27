@@ -19,7 +19,8 @@ namespace Sylan.GMMenu
             summonText.text = "Summon";
             confirmSummon = false;
         }
-        public void SummonPlayer()
+
+        private void SummonPlayer()
         {
             var players = gmMenu.PlayerSelector.GetSelectedPlayers();
             foreach (VRCPlayerApi p in players)
@@ -27,15 +28,15 @@ namespace Sylan.GMMenu
                 if (!Utilities.IsValid(p)) continue;
                 gmMenu.Teleporter.SummonPlayer(p);
             }
-            UnConfirmSummon();
+            _UnConfirmSummon();
         }
-        public void ConfirmSummon()
+        public void _ConfirmSummon()
         {
             if (!confirmSummon)
             {
                 summonText.text = "Confirm";
                 confirmSummon = true;
-                SendCustomEventDelayedSeconds(nameof(UnConfirmSummon), 5.0f);
+                SendCustomEventDelayedSeconds(nameof(_UnConfirmSummon), 5.0f);
             }
             else
             {
@@ -43,7 +44,7 @@ namespace Sylan.GMMenu
                 SummonPlayer();
             }
         }
-        public void UnConfirmSummon()
+        public void _UnConfirmSummon()
         {
             confirmSummon = false;
             summonText.text = "Summon";

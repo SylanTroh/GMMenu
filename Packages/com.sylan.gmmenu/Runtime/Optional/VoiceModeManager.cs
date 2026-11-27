@@ -47,7 +47,7 @@ namespace Sylan.GMMenu
         private UdonSharpBehaviour[] _voiceModeChangedEventListeners = new UdonSharpBehaviour[0];
 
         private VoiceMode _localVoiceMode;
-        private readonly DataDictionary _voiceModeCache = new DataDictionary();
+        private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
         [Header("Lower number means higher priority", order = 0)]
         [Space(-10, order = 1)]
@@ -83,12 +83,20 @@ namespace Sylan.GMMenu
         public void RegisterVoiceMode(VRCPlayerApi player, VoiceMode voiceMode)
         {
             if (Networking.IsOwner(Networking.LocalPlayer, voiceMode.gameObject)) _localVoiceMode = voiceMode;
-            Utils.PlayerObjectCache.RegisterPlayerObject(_voiceModeCache,player,voiceMode);
+            Utils.PlayerObjectCache.RegisterPlayerObject(_playerObjectCache,player,voiceMode);
         }
 
         public override void OnPlayerLeft(VRCPlayerApi player)
         {
-            Utils.PlayerObjectCache.DeregisterPlayerObject(_voiceModeCache,player);
+            Utils.PlayerObjectCache.DeregisterPlayerObject(_playerObjectCache,player);
+        }
+        public VoiceMode GetPlayerVoiceMode(VRCPlayerApi player)
+        {
+            if (Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out VoiceMode playerObject))
+            {
+                return playerObject;
+            }
+            return null;
         }
 
         public int GetLocalVoiceModeSetting()
@@ -98,7 +106,7 @@ namespace Sylan.GMMenu
         }
         public int GetPlayerVoiceModeSetting(VRCPlayerApi player)
         {
-            if (Utils.PlayerObjectCache.GetPlayerObject(_voiceModeCache, player, out VoiceMode v))
+            if (Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out VoiceMode v))
             {
                 return v.GetVoiceMode();
             }

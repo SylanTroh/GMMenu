@@ -24,7 +24,7 @@ namespace Sylan.GMMenu
         [HideInInspector, SerializeField] public AudioSettingManager audioSettingManager;
         public const string AudioSettingManagerPropertyName = nameof(audioSettingManager);
 
-        private readonly DataDictionary _gmWhisperCache = new DataDictionary();
+        private readonly DataDictionary _playerObjectCache = new DataDictionary();
         private GMWhisper _localGMWhisper;
 
         private bool _gmWhisperEnabled = false;
@@ -54,11 +54,11 @@ namespace Sylan.GMMenu
         public void RegisterGMWhisper(VRCPlayerApi player, GMWhisper gmWhisper)
         {
             if (Networking.IsOwner(Networking.LocalPlayer, gmWhisper.gameObject)) _localGMWhisper = gmWhisper;
-            Utils.PlayerObjectCache.RegisterPlayerObject(_gmWhisperCache,player,gmWhisper);
+            Utils.PlayerObjectCache.RegisterPlayerObject(_playerObjectCache,player,gmWhisper);
         }
         public override void OnPlayerLeft(VRCPlayerApi player)
         {
-            Utils.PlayerObjectCache.DeregisterPlayerObject(_gmWhisperCache,player);
+            Utils.PlayerObjectCache.DeregisterPlayerObject(_playerObjectCache,player);
         }
         public GMWhisper GetLocalGMWhisper()
         {
@@ -67,7 +67,7 @@ namespace Sylan.GMMenu
 
         private int[] GetPlayerWhisperListenerIDs(VRCPlayerApi player)
         {
-            if (Utils.PlayerObjectCache.GetPlayerObject(_gmWhisperCache, player, out GMWhisper gmWhisper))
+            if (Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out GMWhisper gmWhisper))
             {
                 return gmWhisper.GetPlayerIDs();
             }

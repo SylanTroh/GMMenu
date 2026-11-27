@@ -1,7 +1,8 @@
-﻿
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
+using VRC.SDK3.Data;
 using VRC.SDKBase;
+using VRC.Udon.Common.Interfaces;
 using static VRC.SDKBase.VRC_SceneDescriptor;
 
 namespace Sylan.GMMenu
@@ -9,26 +10,44 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class Teleporter : GMMenuPart
     {
-        private Vector3 prevPos;
-        private Quaternion prevRot;
-        bool teleportFlag;
+        private Vector3 _prevPos;
+        private Quaternion _prevRot;
+        private bool _teleportFlag;
 
-        PlayerMover playerMover;
-        [SerializeField] PlayerSummoner[] playerSummoner;
+        private PlayerMover _playerMover;
 
         [SerializeField] public GameObject summonWarning;
 
-        private UdonSharpBehaviour[] TeleportEventListeners = new UdonSharpBehaviour[0];
+        private readonly DataDictionary _playerObjectCache = new DataDictionary();
+
+        private UdonSharpBehaviour[] _teleportEventListeners = new UdonSharpBehaviour[0];
         void Start()
         {
-            playerMover = gmMenu.PlayerMover;
+            _playerMover = gmMenu.PlayerMover;
+        }
+
+        public void RegisterPlayerSummoner(VRCPlayerApi player, PlayerSummoner playerSummoner)
+        {
+            Utils.PlayerObjectCache.RegisterPlayerObject(_playerObjectCache,player,playerSummoner);
+        }
+        public override void OnPlayerLeft(VRCPlayerApi player)
+        {
+            Utils.PlayerObjectCache.DeregisterPlayerObject(_playerObjectCache,player);
+        }
+        public PlayerSummoner GetPlayerSummoner(VRCPlayerApi player)
+        {
+            if (Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out PlayerSummoner playerSummoner))
+            {
+                return playerSummoner;
+            }
+            return null;
         }
         public void TeleportTo(Vector3 teleportPos, Quaternion teleportRot, SpawnOrientation teleportOrientation = SpawnOrientation.AlignPlayerWithSpawnPoint)
         {
-            teleportFlag = true;
-            prevPos = Networking.LocalPlayer.GetPosition();
-            prevRot = Networking.LocalPlayer.GetRotation();
-            if (playerMover.noclip) playerMover.station.position = teleportPos;
+            _teleportFlag = true;
+            _prevPos = Networking.LocalPlayer.GetPosition();
+            _prevRot = Networking.LocalPlayer.GetRotation();
+            if (_playerMover.noclip) _playerMover.station.position = teleportPos;
             Networking.LocalPlayer.TeleportTo(teleportPos, teleportRot, teleportOrientation);
             gmMenu.GMMenuToggle.UpdateRotationPC();
             SendTeleportEvent();
@@ -39,14 +58,14 @@ namespace Sylan.GMMenu
         }
         public void UndoTeleport()
         {
-            if (!teleportFlag) return;
-            if (!Utilities.IsValid(prevPos) || !Utilities.IsValid(prevRot)) return;
+            if (!_teleportFlag) return;
+            if (!Utilities.IsValid(_prevPos) || !Utilities.IsValid(_prevRot)) return;
             var playerPos = Networking.LocalPlayer.GetPosition();
             var playerRot = Networking.LocalPlayer.GetRotation();
-            if (playerMover.noclip) playerMover.station.position = prevPos;
-            Networking.LocalPlayer.TeleportTo(prevPos, prevRot);
-            prevPos = playerPos;
-            prevRot = playerRot;
+            if (_playerMover.noclip) _playerMover.station.position = _prevPos;
+            Networking.LocalPlayer.TeleportTo(_prevPos, _prevRot);
+            _prevPos = playerPos;
+            _prevRot = playerRot;
             gmMenu.GMMenuToggle.UpdateRotationPC();
             SendTeleportEvent();
         }
@@ -63,56 +82,19 @@ namespace Sylan.GMMenu
         //Events
         private void SendTeleportEvent()
         {
-            Utils.Events.SendEvent("OnTeleport", TeleportEventListeners);
+            Utils.Events.SendEvent("OnTeleport", _teleportEventListeners);
         }
         public void AddListener(UdonSharpBehaviour b)
         {
-            Utils.ArrayUtils.Append(ref TeleportEventListeners, b);
+            Utils.ArrayUtils.Append(ref _teleportEventListeners, b);
         }
         public void SummonPlayer(VRCPlayerApi player)
         {
-            var summoner = GetSummonerByOwner(player);
-            Networking.SetOwner(Networking.LocalPlayer,summoner.gameObject);
-            summoner.requester = VRCPlayerApi.GetPlayerId(Networking.LocalPlayer);
+            PlayerSummoner summoner = GetPlayerSummoner(player);
+            if (summoner == null) return;
+            summoner.SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(PlayerSummoner.SummonPlayer));
         }
-        public override void OnPlayerJoined(VRCPlayerApi player)
-        {
-            if (!Networking.IsOwner(gameObject)) return;
-            SetSummonerOwnership(player);
-        }
-        private void SetSummonerOwnership(VRCPlayerApi player)
-        {
-            foreach (PlayerSummoner summoner in playerSummoner)
-            {
-                if (summoner.owner != null) continue;
 
-                summoner.owner = player;
-                return;
-            }
-        }
-        public override void OnPlayerLeft(VRCPlayerApi player)
-        {
-            if (!Networking.IsOwner(gameObject)) return;
-            RevokeSummonerOwnership(player);
-        }
-        private void RevokeSummonerOwnership(VRCPlayerApi player)
-        {
-            foreach (PlayerSummoner summoner in playerSummoner)
-            {
-                if (summoner.owner != player) continue;
-
-                summoner.owner = null;
-            }
-        }
-        //Get PlayerSummoner that belongs to a specific player, or a list of players
-        public PlayerSummoner GetSummonerByOwner(VRCPlayerApi player)
-        {
-            foreach (PlayerSummoner summoner in playerSummoner)
-            {
-                if (summoner.owner == player) return summoner;
-            }
-            return null;
-        }
         public void SummonWarning(bool state)
         {
             summonWarning.SetActive(state);
