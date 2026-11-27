@@ -23,7 +23,7 @@ namespace Sylan.GMMenu
         {
             set
             {
-                player = value.owner;
+                player = value.Owner();
                 _message = value;
             }
             get => _message;
@@ -31,7 +31,7 @@ namespace Sylan.GMMenu
         public void DrawPanel(MessageData m)
         {
             message = m;
-            name = message.owner.playerId.ToString();
+            name = message.Owner().playerId.ToString();
             transform.localRotation = Quaternion.Euler(0.0f, 0.0f, 0.0f);
 
             alertMessage.text = "";

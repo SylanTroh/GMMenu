@@ -1,145 +1,97 @@
 ﻿
 using System;
-using System.Linq;
 using UdonSharp;
-using UnityEngine;
+using VRC.SDK3.Data;
 using VRC.SDKBase;
-using VRC.Udon;
 
 namespace Sylan.GMMenu
 {
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MessageSyncManager : GMMenuPart
     {
-        private MessageData[] messageData;
-        private MessageData[] sortedMessages;
-        private MessageData localMessage = null;
-        private UdonSharpBehaviour[] NewMessageEventListeners = new UdonSharpBehaviour[0];
+        private MessageData[] _sortedMessages = new MessageData[0];
+        private MessageData _localMessageData = null;
+        private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
 
-        private void Start()
-        {
-            messageData = GetComponentsInChildren<MessageData>();
-        }
-        //Manage Message Data Ownership
-        public override void OnPlayerJoined(VRCPlayerApi player)
-        {
-            if (!Networking.IsOwner(gameObject)) return;
-            SetMessageOwnership(player);
-        }
-        private void SetMessageOwnership(VRCPlayerApi player)
-        {
-            foreach (MessageData m in messageData)
-            {
-                if (m.owner != null) continue;
+        private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
-                m.owner = player;
-                return;
-            }
+        public void RegisterMessageData(VRCPlayerApi player, MessageData messageData)
+        {
+            if(player == Networking.LocalPlayer) _localMessageData = messageData;
+            Utils.PlayerObjectCache.RegisterPlayerObject(_playerObjectCache,player,messageData);
         }
         public override void OnPlayerLeft(VRCPlayerApi player)
         {
-            if (!Networking.IsOwner(gameObject)) return;
-            RevokeMessageOwnership(player);
+            Utils.PlayerObjectCache.DeregisterPlayerObject(_playerObjectCache,player);
+            SendMessageUpdateEvent();
         }
-        private void RevokeMessageOwnership(VRCPlayerApi player)
+        public MessageData GetMessageData(VRCPlayerApi player)
         {
-            foreach (MessageData m in messageData)
+            if (Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out MessageData messageData))
             {
-                if (m.owner != player) continue;
-
-                m.owner = null;
-            }
-        }
-        //Get MessageData that belongs to a specific player, or a list of players
-        public MessageData GetMessageByOwner(VRCPlayerApi player)
-        {
-            foreach (MessageData m in messageData)
-            {
-                if (m.owner == player) return m;
+                return messageData;
             }
             return null;
         }
-        public MessageData GetLocalMessage()
+        [Obsolete("Use GetMessageData() instead")]
+        public MessageData GetMessageByOwner(VRCPlayerApi player) => GetMessageData(player);
+
+        public MessageData GetLocalMessageData()
         {
-            return localMessage;
+            return _localMessageData;
         }
+        [Obsolete("Use GetLocalMessageData() instead")]
+        public MessageData GetLocalMessage() => GetLocalMessageData();
         public int GetLocalMessageValue()
         {
-            if (!Utilities.IsValid(localMessage)) return MessageData.MESSAGE_NULL;
-            return localMessage.message;
-        }
-        int CompareMessageTime(MessageData message1, MessageData message2)
-        {
-            if (message1.timeReceived == message2.timeReceived) return 0;
-            if(message1.timeReceived < message2.timeReceived) return -1;
-            return 1;
-        }
-        public MessageData[] GetMessages()
-        {
-            return sortedMessages;
+            if (_localMessageData == null) return MessageData.MESSAGE_NULL;
+            return _localMessageData.message;
         }
 
-        public MessageData[] SortMessages()
+        public MessageData[] GetMessages() => _sortedMessages;
+
+        private int GetMessageRank(MessageData message)
         {
-            //Terrible code to sort messages, because UDON doesn't support built in C# stuff
-            var unreadEmergencies = new MessageData[0];
-            var readEmergencies = new MessageData[0];
-
-            var unreadNonEmergencies = new MessageData[0];
-            var readNonEmergencies = new MessageData[0];
-
-            foreach (MessageData message in messageData)
+            if (message.message == MessageData.MESSAGE_URGENT)
             {
-                if (!Utilities.IsValid(message)) continue;
-                if (message.message == MessageData.MESSAGE_NULL) continue;
-
-                if (message.message == MessageData.MESSAGE_URGENT)
-                {
-                    if (message.IsRead())
-                    {
-                        Utils.ArrayUtils.Append(ref readEmergencies, message);
-                        continue;
-                    }
-                    Utils.ArrayUtils.Append(ref unreadEmergencies, message);
-                    continue;
-                }
-
-                if (message.IsRead())
-                {
-                    Utils.ArrayUtils.Append(ref readNonEmergencies, message);
-                    continue;
-                }
-                Utils.ArrayUtils.Append(ref unreadNonEmergencies, message);
+                if(!message.IsRead()) return 0;
+                return 1;
             }
-
-            QuickSortMessages(unreadEmergencies, 0, unreadEmergencies.Length - 1);
-            QuickSortMessages(readEmergencies, 0, readEmergencies.Length - 1);
-            QuickSortMessages(unreadNonEmergencies, 0, unreadNonEmergencies.Length - 1);
-            QuickSortMessages(readNonEmergencies, 0, readNonEmergencies.Length - 1);
-
-            var sortedMessages = new MessageData
-                [unreadEmergencies.Length + readEmergencies.Length +
-                unreadNonEmergencies.Length + readNonEmergencies.Length];
-            var i = 0;
-
-            unreadEmergencies.CopyTo(sortedMessages, i);
-            i += unreadEmergencies.Length;
-            readEmergencies.CopyTo(sortedMessages, i);
-            i += readEmergencies.Length;
-            unreadNonEmergencies.CopyTo(sortedMessages, i);
-            i += unreadNonEmergencies.Length;
-            readNonEmergencies.CopyTo(sortedMessages, i);
-
-            return sortedMessages;
+            else
+            {
+                if(!message.IsRead()) return 2;
+                return 3;
+            }
         }
 
-        //Set or Get contents of a message
+        private void SortMessages()
+        {
+            var count = _playerObjectCache.Count;
+            double[] keys = new double[count];
+            MessageData[] messages = new MessageData[count];
+
+            count = 0;
+            var messageList = _playerObjectCache.GetValues();
+            for (int i = 0; i < messageList.Count; i++)
+            {
+                var message = (MessageData)messageList[i].Reference;
+                if (message.message == MessageData.MESSAGE_NULL) continue;
+                keys[count] = GetMessageRank(message) * 10000000.0D + message.timeReceived;
+                messages[count] = message;
+                count++;
+            }
+            _sortedMessages = new MessageData[count];
+            // These casts are required for the Udon compiler to choose the right (exposed) method
+            Array.Sort((Array)keys, (Array)messages, 0, count);
+            Array.Copy(messages, _sortedMessages, count);
+        }
+
+        //Set or Get the contents of a message
         public void SetMessage(VRCPlayerApi player, int message)
         {
-            var m = GetMessageByOwner(player);
+            var m = GetMessageData(player);
             if (!Utilities.IsValid(m)) return;
-            Networking.SetOwner(Networking.LocalPlayer, m.gameObject);
-            if (player.isLocal) localMessage = m;
+            if (player.isLocal) _localMessageData = m;
             m.message = message;
         }
         //Events
@@ -149,55 +101,55 @@ namespace Sylan.GMMenu
         }
         public void SendNewMessageEvent()
         {
-            sortedMessages = SortMessages();
-            Utils.Events.SendEvent("OnNewMessage", NewMessageEventListeners);
+            SortMessages();
+            Utils.Events.SendEvent("OnNewMessage", _newMessageEventListeners);
         }
         public void SendMessageUpdateEvent()
         {
-            sortedMessages = SortMessages();
-            Utils.Events.SendEvent("OnMessageUpdate", NewMessageEventListeners);
+            SortMessages();
+            Utils.Events.SendEvent("OnMessageUpdate", _newMessageEventListeners);
         }
         public void AddListener(UdonSharpBehaviour b)
         {
-            Utils.ArrayUtils.Append(ref NewMessageEventListeners, b);
-        }
-        //Quicksort
-        [RecursiveMethod]
-        private void QuickSortMessages(MessageData[] arr,int start, int end)
-        {
-            if (!Utilities.IsValid(arr)) return;
-
-            int i = 0;
-            if (start < end)
-            {
-                i = PartitionMessages(arr,start, end);
-
-                QuickSortMessages(arr, start, i - 1);
-                QuickSortMessages(arr, i + 1, end);
-            }
-        }
-        private int PartitionMessages(MessageData[] arr, int start, int end)
-        {
-            MessageData temp;
-            MessageData p = arr[end];
-            int i = start - 1;
-
-            for (int j = start; j <= end - 1; j++)
-            {
-                if (CompareMessageTime(arr[j], p) == -1)
-                {
-                    i++;
-                    temp = arr[i];
-                    arr[i] = arr[j];
-                    arr[j] = temp;
-                }
-            }
-
-            temp = arr[i + 1];
-            arr[i + 1] = arr[end];
-            arr[end] = temp;
-            return i + 1;
+            Utils.ArrayUtils.Append(ref _newMessageEventListeners, b);
         }
 
+        // Quicksort is no longer necessary ;_;
+        // [RecursiveMethod]
+        // private void QuickSortMessages(MessageData[] arr,int start, int end)
+        // {
+        //     if (!Utilities.IsValid(arr)) return;
+        //
+        //     int i = 0;
+        //     if (start < end)
+        //     {
+        //         i = PartitionMessages(arr,start, end);
+        //
+        //         QuickSortMessages(arr, start, i - 1);
+        //         QuickSortMessages(arr, i + 1, end);
+        //     }
+        // }
+        // private int PartitionMessages(MessageData[] arr, int start, int end)
+        // {
+        //     MessageData temp;
+        //     MessageData p = arr[end];
+        //     int i = start - 1;
+        //
+        //     for (int j = start; j <= end - 1; j++)
+        //     {
+        //         if (CompareMessageTime(arr[j], p) == -1)
+        //         {
+        //             i++;
+        //             temp = arr[i];
+        //             arr[i] = arr[j];
+        //             arr[j] = temp;
+        //         }
+        //     }
+        //
+        //     temp = arr[i + 1];
+        //     arr[i + 1] = arr[end];
+        //     arr[end] = temp;
+        //     return i + 1;
+        // }
     }
 }
