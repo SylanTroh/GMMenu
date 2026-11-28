@@ -1,5 +1,4 @@
 ﻿using UdonSharp;
-using UnityEditor;
 using UnityEngine;
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 using VRC.SDKBase.Editor.BuildPipeline;

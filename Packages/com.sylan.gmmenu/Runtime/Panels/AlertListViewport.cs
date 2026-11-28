@@ -1,5 +1,4 @@
-﻿
-using JetBrains.Annotations;
+﻿using JetBrains.Annotations;
 using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
@@ -72,7 +71,7 @@ namespace Sylan.GMMenu
                 if (!Utilities.IsValid(message)) continue;
                 if (!Utilities.IsValid(message.Owner())) continue;
                 //if (message.owner.isLocal) continue;
-                if (message.message == MessageData.MESSAGE_NULL) continue;
+                if (message.IsEmpty()) continue;
                 if (messageNum >= panels.Length) InstansiateMessagePanel();
                 panels[messageNum].DrawPanel(message);
                 messageNum++;

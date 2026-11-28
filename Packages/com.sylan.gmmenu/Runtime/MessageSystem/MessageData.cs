@@ -1,5 +1,4 @@
-﻿
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
 
@@ -59,9 +58,12 @@ namespace Sylan.GMMenu
             }
             get => _message;
         }
+        internal MessageType GetMessageType() => _messageSyncManager.GetMessageType(_message);
+        internal bool IsEmpty() => _message == MESSAGE_NULL;
+
         public string PrintMessage()
         {
-            var type = _messageSyncManager.GetMessageType(message);
+            var type = GetMessageType();
             if(type == null) return "Invalid Message.";
             return type.MessageText.Replace("{player}", Owner().displayName);
         }

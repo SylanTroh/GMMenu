@@ -1,12 +1,7 @@
-﻿
-using System.Threading;
-using JetBrains.Annotations;
+﻿using JetBrains.Annotations;
 using UdonSharp;
 using UnityEngine;
-using VRC.SDKBase;
-using VRC.Udon;
 using UnityEngine.UI;
-using VRC.Udon.Serialization.OdinSerializer.Utilities;
 
 namespace Sylan.GMMenu
 {
@@ -25,47 +20,12 @@ namespace Sylan.GMMenu
         {
             _messageSyncManager.AddListener(this);
         }
-        public void SetMessageEmergency()
+
+        public void OnNewMessage()
         {
-            if(_messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_URGENT)
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_URGENT);
             SetStatus();
         }
-        public void SetMessageRoll()
-        {
-            if (_messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_ROLL)
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_ROLL);
-            SetStatus();
-        }
-        public void SetMessageQuestion()
-        {
-            if (_messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_QUESTION)
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_QUESTION);
-            SetStatus();
-        }
-        public void SetMessageSilent()
-        {
-            if (_messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_SILENT)
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_SILENT);
-            SetStatus();
-        }
-        public void SetMessageGMRadio()
-        {
-            if (_messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_GMRADIO)
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                _messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_GMRADIO);
-            SetStatus();
-        }
-        public void OnMessageUpdate()
+        public void OnUpdateMessage()
         {
             SetStatus();
         }
@@ -78,10 +38,10 @@ namespace Sylan.GMMenu
         {
             var message = _messageSyncManager.GetLocalMessageData();
             if (message == null) return "";
-            if (message.message == MessageData.MESSAGE_NULL)  return "";
-            var type = _messageSyncManager.GetMessageType(message.message);
+            if (message.IsEmpty())  return "";
+            var type = message.GetMessageType();
             if (type == null) return "";
-            if (string.IsNullOrEmpty(status.text)) return "";
+            if (string.IsNullOrEmpty(type.StatusText)) return "";
 
             if (message.IsRead())
             {

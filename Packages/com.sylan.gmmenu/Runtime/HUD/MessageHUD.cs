@@ -1,6 +1,5 @@
 ﻿using UdonSharp;
 using UnityEngine;
-using VRC.SDKBase;
 
 namespace Sylan.GMMenu
 {
@@ -49,7 +48,7 @@ namespace Sylan.GMMenu
         private void ShowIcon(MessageData message)
         {
             if (message == null) return;
-            var type = _messageSyncManager.GetMessageType(message.message);
+            var type = message.GetMessageType();
             if (type == null) return;
             if(type.HudIcon ==  null) return;
 

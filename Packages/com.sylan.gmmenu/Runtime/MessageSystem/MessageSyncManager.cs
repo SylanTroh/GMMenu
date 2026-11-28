@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using UdonSharp;
 using UnityEngine;
 using VRC.SDK3.Data;
@@ -25,11 +24,6 @@ namespace Sylan.GMMenu
             _messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
         }
 
-        internal MessageType GetMessageType(int index)
-        {
-            if (0 > index || index >= _messageTypes.Length) return null;
-            return _messageTypes[index];
-        }
         public void RegisterMessageData(VRCPlayerApi player, MessageData messageData)
         {
             if(player == Networking.LocalPlayer) _localMessageData = messageData;
@@ -40,6 +34,8 @@ namespace Sylan.GMMenu
             Utils.PlayerObjectCache.DeregisterPlayerObject(_playerObjectCache,player);
             SendMessageUpdateEvent();
         }
+
+        //Set or Get the contents of a message
         public MessageData GetMessageData(VRCPlayerApi player)
         {
             if (Utils.PlayerObjectCache.GetPlayerObject(_playerObjectCache, player, out MessageData messageData))
@@ -48,20 +44,60 @@ namespace Sylan.GMMenu
             }
             return null;
         }
+        public MessageData GetLocalMessageData() => _localMessageData;
+
         [Obsolete("Use GetMessageData() instead")]
         public MessageData GetMessageByOwner(VRCPlayerApi player) => GetMessageData(player);
-
-        public MessageData GetLocalMessageData()
-        {
-            return _localMessageData;
-        }
         [Obsolete("Use GetLocalMessageData() instead")]
         public MessageData GetLocalMessage() => GetLocalMessageData();
+
+        internal MessageType GetMessageType(int index)
+        {
+            if (0 > index || index >= _messageTypes.Length) return null;
+            return _messageTypes[index];
+        }
+        internal int GetMessageTypeIndex(MessageType type) => Array.IndexOf(_messageTypes, type);
+
+        internal MessageType GetLocalMessageType()
+        {
+            if (_localMessageData == null) return null;
+            return _localMessageData.GetMessageType();
+        }
+
+        [Obsolete("Use GetLocalMessageData() instead")]
         public int GetLocalMessageValue()
         {
             if (_localMessageData == null) return MessageData.MESSAGE_NULL;
             return _localMessageData.message;
         }
+
+        internal void SetLocalMessage(MessageType type)
+        {
+            if (_localMessageData == null) return;
+            if (type == null) return;
+            if (!type.IsEnabled()) return;
+            int index = GetMessageTypeIndex(type);
+            if (index < 0) return;
+            _localMessageData.message = index;
+        }
+        internal void ClearLocalMessage()
+        {
+            if (_localMessageData == null) return;
+            _localMessageData.message = MessageData.MESSAGE_NULL;
+        }
+
+        [Obsolete("Use SetLocalMessage() or ClearLocalMessage() instead")]
+        public void SetMessage(VRCPlayerApi player, int typeIndex)
+        {
+            if (typeIndex == MessageData.MESSAGE_NULL)
+            {
+                ClearLocalMessage();
+                return;
+            }
+            SetLocalMessage(GetMessageType(typeIndex));
+        }
+
+        // Sort Messages
 
         public MessageData[] GetMessages() => _sortedMessages;
         public MessageData[] GetUnreadMessages() => _unreadMessages;
@@ -74,7 +110,7 @@ namespace Sylan.GMMenu
 
         private double GetMessageSortKey(MessageData message)
         {
-            MessageType type = GetMessageType(message.message);
+            MessageType type = message.GetMessageType();
             double isRead = message.IsRead() ? 1e7 : 0.0;
 
             if (type == null) return 1000D * 1e12 + isRead + message.timeReceived;
@@ -93,7 +129,7 @@ namespace Sylan.GMMenu
             for (int i = 0; i < messageList.Count; i++)
             {
                 var message = (MessageData)messageList[i].Reference;
-                if (message.message == MessageData.MESSAGE_NULL) continue;
+                if (message.IsEmpty()) continue;
                 keys[count] = GetMessageSortKey(message);
                 messages[count] = message;
                 count++;
@@ -115,14 +151,6 @@ namespace Sylan.GMMenu
             Array.Copy(unreadMessages, _unreadMessages, count);
         }
 
-        //Set or Get the contents of a message
-        public void SetMessage(VRCPlayerApi player, int message)
-        {
-            var m = GetMessageData(player);
-            if (!Utilities.IsValid(m)) return;
-            if (player.isLocal) _localMessageData = m;
-            m.message = message;
-        }
         //Events
         public void OnNewMessage(MessageData m)
         {
