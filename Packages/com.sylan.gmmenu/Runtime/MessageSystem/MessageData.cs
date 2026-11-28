@@ -16,6 +16,14 @@ namespace Sylan.GMMenu
         [UdonSynced, FieldChangeCallback(nameof(message))]
         private int _message = MESSAGE_NULL;
 
+        [UdonSynced] private int[] _messageTypes = new int[0];
+        [UdonSynced] private int[] _messageIds = new int[0];
+        [UdonSynced] private int[] _messageSentTimes = new int[0];
+        [UdonSynced] private int   _nextId = 0;
+        [UdonSynced] private int[] _readPlayers = new int[0];
+        [UdonSynced] private int[] _readIds = new int[0];
+        [UdonSynced] private int[] _readTimes = new int[0];
+
         public float timeReceived = TIME_NULL;
         public float timeRead = TIME_NULL;
 
