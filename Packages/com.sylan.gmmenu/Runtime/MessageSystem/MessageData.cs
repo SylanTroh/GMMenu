@@ -8,7 +8,6 @@ namespace Sylan.GMMenu
     public class MessageData : GMMenuPart
     {
         const float TIME_NULL = -1.0f;
-        const float TIME_UNTIL_STALE = 5*60.0f;
 
         public const int MESSAGE_NULL = -1;
 
@@ -125,21 +124,27 @@ namespace Sylan.GMMenu
         }
         public void SendOnMessageStaleEvent()
         {
+            if (!Networking.IsOwner(gameObject)) return;
+            if (IsNull()) return;
+            var staleTime = GetMessageType().ExpireAfterRead;
+            if (staleTime <= 0f) return;
             //Add one to avoid floating point precision messing with comparison
-            SendCustomEventDelayedSeconds(nameof(OnMessageStale), TIME_UNTIL_STALE + 1.0f);
+            SendCustomEventDelayedSeconds(nameof(OnMessageStale), staleTime + 1.0f);
         }
         public void OnMessageStale()
         {
-            if (message == MESSAGE_NULL) return;
+            if (!Networking.IsOwner(gameObject)) return;
+            if (IsNull()) return;
             if (!IsRead()) return;
+            var staleTime = GetMessageType().ExpireAfterRead;
+            if (staleTime <= 0f) return;
             var timePassed = Time.time - timeRead;
-            if (timePassed <= TIME_UNTIL_STALE)
+            if (timePassed <= staleTime)
             {
-                SendCustomEventDelayedSeconds(nameof(OnMessageStale), TIME_UNTIL_STALE - timePassed + 1.0f);
+                SendCustomEventDelayedSeconds(nameof(OnMessageStale), staleTime - timePassed + 1.0f);
                 return;
             }
             message = MESSAGE_NULL;
-            _messageSyncManager.SendMessageUpdateEvent();
         }
     }
 }

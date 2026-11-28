@@ -9,12 +9,6 @@ namespace Sylan.GMMenu
         private MessageSyncManager _messageSyncManager;
         private PlayerPermissions permissions;
 
-        public GameObject hudSilent;
-        public GameObject hudRoll;
-        public GameObject hudQuestion;
-        public GameObject hudEmergency;
-        public GameObject hudGMRadio;
-
         public GameObject hudNewMessage;
         int numberOfBlinks = 0;
 
@@ -41,13 +35,13 @@ namespace Sylan.GMMenu
             DisableHUD();
             var message = _messageSyncManager.GetLocalMessageData();
             if (message == null) return;
+            if (message.IsNull()) return;
             if (message.IsRead()) return;
             ShowIcon(message);
         }
 
         private void ShowIcon(MessageData message)
         {
-            if (message == null) return;
             var type = message.GetMessageType();
             if (type == null) return;
             if(type.HudIcon ==  null) return;

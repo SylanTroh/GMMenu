@@ -28,7 +28,6 @@ namespace Sylan.GMMenu
 
         internal int RegisterMessageType(MessageType messageType)
         {
-            if (messageType == null) return -1;
             if (messageType.GetTypeIndex() >= 0) return messageType.GetTypeIndex();
             if (messageType.transform.parent != messageTypesRoot) messageType.transform.SetParent(messageTypesRoot);
             Utils.ArrayUtils.Append(ref _messageTypes, messageType);
