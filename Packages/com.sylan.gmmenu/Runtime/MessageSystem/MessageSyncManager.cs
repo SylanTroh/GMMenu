@@ -13,6 +13,8 @@ namespace Sylan.GMMenu
         [SerializeField] private Transform messageTypesRoot;
         private MessageType[] _messageTypes;
         private MessageData[] _sortedMessages = new MessageData[0];
+        // Unread Messages is also sorted
+        private MessageData[] _unreadMessages = new MessageData[0];
         private MessageData _localMessageData = null;
         private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
 
@@ -62,6 +64,13 @@ namespace Sylan.GMMenu
         }
 
         public MessageData[] GetMessages() => _sortedMessages;
+        public MessageData[] GetUnreadMessages() => _unreadMessages;
+
+        public MessageData GetFirstUnreadMessage()
+        {
+            if (_unreadMessages.Length <= 0) return null;
+            return _unreadMessages[0];
+        }
 
         private double GetMessageSortKey(MessageData message)
         {
@@ -93,6 +102,17 @@ namespace Sylan.GMMenu
             // These casts are required for the Udon compiler to choose the right (exposed) method
             Array.Sort((Array)keys, (Array)messages, 0, count);
             Array.Copy(messages, _sortedMessages, count);
+
+            count = 0;
+            MessageData[] unreadMessages = new MessageData[_sortedMessages.Length];
+            for (int i = 0; i < _sortedMessages.Length; i++)
+            {
+                if (_sortedMessages[i].IsRead()) continue;
+                unreadMessages[count] = _sortedMessages[i];
+                count++;
+            }
+            _unreadMessages = new MessageData[count];
+            Array.Copy(unreadMessages, _unreadMessages, count);
         }
 
         //Set or Get the contents of a message
