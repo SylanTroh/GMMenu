@@ -21763,7 +21763,6 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 4876449841838256095}
   gmMenu: {fileID: 3576604228525237608}
-  _message: -1
   timeReceived: 0
   timeRead: 0
   isReadLocal: 1

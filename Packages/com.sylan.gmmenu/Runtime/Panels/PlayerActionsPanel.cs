@@ -37,7 +37,7 @@ namespace Sylan.GMMenu
         {
             var message = _messageSyncManager.GetLocalMessageData();
             if (message == null) return "";
-            if (message.IsEmpty())  return "";
+            if (message.IsNull())  return "";
             var type = message.GetMessageType();
             if (type == null) return "";
             if (string.IsNullOrEmpty(type.StatusText)) return "";

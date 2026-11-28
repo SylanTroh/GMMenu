@@ -11,16 +11,10 @@ namespace Sylan.GMMenu
         const float TIME_UNTIL_STALE = 5*60.0f;
 
         public const int MESSAGE_NULL = -1;
-        public const int MESSAGE_EMPTY = 0;
-        public const int MESSAGE_URGENT = 1;
-        public const int MESSAGE_ROLL = 2;
-        public const int MESSAGE_QUESTION = 3;
-        public const int MESSAGE_SILENT = 4;
-        public const int MESSAGE_GMRADIO = 5;
 
         private MessageSyncManager _messageSyncManager;
 
-        [SerializeField, UdonSynced, FieldChangeCallback(nameof(message))]
+        [UdonSynced, FieldChangeCallback(nameof(message))]
         private int _message = MESSAGE_NULL;
 
         public float timeReceived = TIME_NULL;
@@ -58,13 +52,17 @@ namespace Sylan.GMMenu
             }
             get => _message;
         }
-        internal MessageType GetMessageType() => _messageSyncManager.GetMessageType(_message);
-        internal bool IsEmpty() => _message == MESSAGE_NULL;
+        internal MessageType GetMessageType()
+        {
+            if (message == MESSAGE_NULL) return null;
+            return _messageSyncManager.GetMessageType(_message);
+        }
+        internal bool IsNull() => _message == MESSAGE_NULL;
 
         public string PrintMessage()
         {
             var type = GetMessageType();
-            if(type == null) return "Invalid Message.";
+            if (type == null) return "Invalid Message.";
             return type.MessageText.Replace("{player}", Owner().displayName);
         }
         public bool IsRead()

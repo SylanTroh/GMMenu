@@ -20,6 +20,8 @@ namespace Sylan.GMMenu
         [SerializeField] private string statusText;
         [SerializeField] private GameObject hudIcon;
 
+        private int _typeIndex = -1;
+
         internal MessageCategory Category => category;
         internal int Priority => priority;
         internal float ExpireAfterRead => expireAfterRead;
@@ -30,5 +32,8 @@ namespace Sylan.GMMenu
         internal GameObject HudIcon => hudIcon;
 
         internal bool IsEnabled() => gameObject.activeInHierarchy;
+
+        internal void SetTypeIndex(int typeIndex)  => _typeIndex = typeIndex;
+        internal int GetTypeIndex() => _typeIndex;
     }
 }

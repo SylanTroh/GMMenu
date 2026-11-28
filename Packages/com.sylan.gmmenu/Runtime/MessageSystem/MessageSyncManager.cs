@@ -1,6 +1,7 @@
 ﻿using System;
 using UdonSharp;
 using UnityEngine;
+using UnityEngine.Serialization;
 using VRC.SDK3.Data;
 using VRC.SDKBase;
 
@@ -19,9 +20,25 @@ namespace Sylan.GMMenu
 
         private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
-        void Start()
+        internal void RegisterMessageTypes()
         {
             _messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
+            for (int i = 0; i < _messageTypes.Length; i++) _messageTypes[i].SetTypeIndex(i);
+        }
+
+        internal int RegisterMessageType(MessageType messageType)
+        {
+            if (messageType == null) return -1;
+            if (messageType.GetTypeIndex() >= 0) return messageType.GetTypeIndex();
+            if (messageType.transform.parent != messageTypesRoot) messageType.transform.SetParent(messageTypesRoot);
+            Utils.ArrayUtils.Append(ref _messageTypes, messageType);
+            messageType.SetTypeIndex(_messageTypes.Length - 1);
+            return _messageTypes.Length - 1;
+        }
+
+        void Start()
+        {
+            RegisterMessageTypes();
         }
 
         public void RegisterMessageData(VRCPlayerApi player, MessageData messageData)
@@ -53,18 +70,20 @@ namespace Sylan.GMMenu
 
         internal MessageType GetMessageType(int index)
         {
-            if (0 > index || index >= _messageTypes.Length) return null;
+            if (index < 0 || index >= _messageTypes.Length)
+            {
+                Debug.LogError($"[MessageSyncManager] Tried to get invalid message index {index}.");
+                return null;
+            }
             return _messageTypes[index];
         }
-        internal int GetMessageTypeIndex(MessageType type) => Array.IndexOf(_messageTypes, type);
-
         internal MessageType GetLocalMessageType()
         {
             if (_localMessageData == null) return null;
             return _localMessageData.GetMessageType();
         }
 
-        [Obsolete("Use GetLocalMessageData() instead")]
+        [Obsolete("Use GetMessageData().message instead.")]
         public int GetLocalMessageValue()
         {
             if (_localMessageData == null) return MessageData.MESSAGE_NULL;
@@ -74,10 +93,13 @@ namespace Sylan.GMMenu
         internal void SetLocalMessage(MessageType type)
         {
             if (_localMessageData == null) return;
-            if (type == null) return;
             if (!type.IsEnabled()) return;
-            int index = GetMessageTypeIndex(type);
-            if (index < 0) return;
+            int index = type.GetTypeIndex();
+            if (index < 0 || index >= _messageTypes.Length)
+            {
+                Debug.LogError($"[MessageSyncManager] Tried to set invalid message index {type.name}: {index}.");
+                return;
+            }
             _localMessageData.message = index;
         }
         internal void ClearLocalMessage()
@@ -94,7 +116,9 @@ namespace Sylan.GMMenu
                 ClearLocalMessage();
                 return;
             }
-            SetLocalMessage(GetMessageType(typeIndex));
+            MessageType type = GetMessageType(typeIndex);
+            if (type == null) return;
+            SetLocalMessage(type);
         }
 
         // Sort Messages
@@ -129,7 +153,7 @@ namespace Sylan.GMMenu
             for (int i = 0; i < messageList.Count; i++)
             {
                 var message = (MessageData)messageList[i].Reference;
-                if (message.IsEmpty()) continue;
+                if (message.IsNull()) continue;
                 keys[count] = GetMessageSortKey(message);
                 messages[count] = message;
                 count++;

@@ -70,7 +70,7 @@ namespace Sylan.GMMenu
                 if (!Utilities.IsValid(message)) continue;
                 if (!Utilities.IsValid(message.Owner())) continue;
                 //if (message.owner.isLocal) continue;
-                if (message.IsEmpty()) continue;
+                if (message.IsNull()) continue;
                 if (messageNum >= panels.Length) InstansiateMessagePanel();
                 panels[messageNum].DrawPanel(message);
                 messageNum++;
