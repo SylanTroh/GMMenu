@@ -1,5 +1,4 @@
 ﻿
-using JetBrains.Annotations;
 using UdonSharp;
 using UnityEngine;
 using VRC.SDK3.Data;
@@ -12,10 +11,10 @@ namespace Sylan.GMMenu
     {
         public GameObject PlayerPanelTemplate;
         public Transform PlayerListContent;
-        [NotNull] GMMenuToggle menuToggle;
-        [NotNull] Teleporter teleporter;
-        [NotNull] WatchCamera watchCamera;
-        [NotNull] PlayerPermissions playerPermissions;
+        GMMenuToggle menuToggle;
+        Teleporter teleporter;
+        WatchCamera watchCamera;
+        PlayerPermissions playerPermissions;
 
         private DataList playerList = new DataList() { };
         private DataList playerNameList = new DataList() { };

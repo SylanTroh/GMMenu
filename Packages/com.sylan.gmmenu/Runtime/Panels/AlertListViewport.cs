@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
 
@@ -10,10 +9,10 @@ namespace Sylan.GMMenu
     {
         [SerializeField] GameObject AlertTemplate;
         [SerializeField] Transform AlertListContent;
-        [NotNull] MessageSyncManager messageSyncManager;
-        [NotNull] GMMenuToggle menuToggle;
-        [NotNull] Teleporter teleporter;
-        [NotNull] WatchCamera watchCamera;
+        MessageSyncManager messageSyncManager;
+        GMMenuToggle menuToggle;
+        Teleporter teleporter;
+        WatchCamera watchCamera;
 
         MessagePanel[] panels = new MessagePanel[0];
  

@@ -1,5 +1,4 @@
 ﻿
-using JetBrains.Annotations;
 using UdonSharp;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,7 +8,7 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class PermissionOptionButtons : GMMenuPart
     {
-        [NotNull,SerializeField] Image gmButton, facilitatorButton, playerButton;
+        [SerializeField] Image gmButton, facilitatorButton, playerButton;
         Color activeColor = new Color(207f / 255f, 44f / 255f, 179f / 255f, 191f / 255f);
         Color inactiveColor = new Color(153f / 255f, 76f / 255f, 140f / 255f, 191f / 255f);
 

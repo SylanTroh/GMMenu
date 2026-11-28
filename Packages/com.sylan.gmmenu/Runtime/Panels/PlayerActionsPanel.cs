@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,8 +7,8 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class PlayerActionsPanel : GMMenuPart
     {
-        [NotNull] private MessageSyncManager _messageSyncManager;
-        [SerializeField, NotNull] private Text status;
+        private MessageSyncManager _messageSyncManager;
+        [SerializeField] private Text status;
         void Start()
         {
             _messageSyncManager = gmMenu.MessageSyncManager;

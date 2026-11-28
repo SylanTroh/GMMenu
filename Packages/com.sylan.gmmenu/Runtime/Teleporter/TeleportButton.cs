@@ -1,7 +1,6 @@
 ﻿using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
-using JetBrains.Annotations;
 using UnityEditor;
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 using VRC.SDKBase.Editor.BuildPipeline;
@@ -13,7 +12,7 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class TeleportButton : GMMenuPart
     {
-        [NotNull, SerializeField, HideInInspector] public Teleporter teleporter;
+        [SerializeField, HideInInspector] public Teleporter teleporter;
         public Transform teleportPosition;
         public VRC_SceneDescriptor.SpawnOrientation teleportOrientation;
         public override void Interact()

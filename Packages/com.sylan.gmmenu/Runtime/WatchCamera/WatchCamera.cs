@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
@@ -19,8 +18,8 @@ namespace Sylan.GMMenu
         [SerializeField] RenderTexture thumbnailTexture;
         [SerializeField] RenderTexture watchTexture;
 
-        [NotNull] GMMenuToggle menuToggle;
-        [NotNull] PlayerPermissions permissions;
+        GMMenuToggle menuToggle;
+        PlayerPermissions permissions;
 
         private VRCPlayerApi player;
         /// <summary>

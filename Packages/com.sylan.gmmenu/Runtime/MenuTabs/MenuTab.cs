@@ -1,5 +1,4 @@
 ﻿
-using JetBrains.Annotations;
 using System.Runtime.CompilerServices;
 using UdonSharp;
 using UnityEngine;
@@ -10,15 +9,15 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MenuTab : GMMenuPart
     {
-        [NotNull] private Transform panelParent;
-        [NotNull] private PlayerPermissions Permissions;
-        [NotNull] private GMMenuToggle MenuToggle;
+        private Transform panelParent;
+        private PlayerPermissions Permissions;
+        private GMMenuToggle MenuToggle;
         private ToggleByPermission toggleByPermission;
 
         bool isInitialized = false;
         bool isFirstActive;
         [Header("------Don't Touch------")]
-        [NotNull, SerializeField] private CanvasGroup panel;
+        [SerializeField] private CanvasGroup panel;
 
         void Start()
         {

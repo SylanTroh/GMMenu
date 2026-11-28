@@ -1,5 +1,4 @@
 ﻿
-using JetBrains.Annotations;
 using UdonSharp;
 using UnityEngine;
 using UnityEngine.Diagnostics;
@@ -11,15 +10,15 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class ToggleByPermission : GMMenuPart
     {
-        [NotNull] private PlayerPermissions Permissions;
+        private PlayerPermissions Permissions;
         [Header("Set who has permissions to view this Gameobject")]
-        [NotNull, SerializeField] private bool permissionGM;
-        [NotNull, SerializeField] private bool permissionFacilitator;
-        [NotNull, SerializeField] private bool permissionPlayer;
-        [NotNull] private int permissionMask = 0;
-        [NotNull,SerializeField] bool useBasePermissionLevel;
+        [SerializeField] private bool permissionGM;
+        [SerializeField] private bool permissionFacilitator;
+        [SerializeField] private bool permissionPlayer;
+        private int permissionMask = 0;
+        [SerializeField] bool useBasePermissionLevel;
 
-        [NotNull, SerializeField] private GameObject[] gameObjects = new GameObject[0];
+        [SerializeField] private GameObject[] gameObjects = new GameObject[0];
         bool isActive = false;
 
         void Start()

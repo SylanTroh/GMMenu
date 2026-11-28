@@ -2,7 +2,6 @@
 using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
-using JetBrains.Annotations;
 using UnityEngine.UI;
 using System;
 
@@ -14,10 +13,10 @@ namespace Sylan.GMMenu
         [FieldChangeCallback(nameof(message))]
         MessageData _message;
 
-        [SerializeField,NotNull] Text alertMessage;
-        [SerializeField,NotNull] Text timePassed;
+        [SerializeField] Text alertMessage;
+        [SerializeField] Text timePassed;
 
-        [NotNull,SerializeField] Image backgroundColor;
+        [SerializeField] Image backgroundColor;
 
         public MessageData message
         {
