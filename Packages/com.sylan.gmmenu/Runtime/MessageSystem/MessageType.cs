@@ -6,7 +6,8 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MessageType : UdonSharpBehaviour
     {
-        [SerializeField] private MessageCategory category;
+        [SerializeField] private string category;
+        [SerializeField] private int categoryCapacity = 1;
         [Tooltip("Lower means higher priority")]
         [Range(0, 1000)]
         [SerializeField] private int priority;
@@ -22,7 +23,8 @@ namespace Sylan.GMMenu
 
         private int _typeIndex = -1;
 
-        internal MessageCategory Category => category;
+        internal string Category => category;
+        internal int CategoryCapacity => categoryCapacity;
         internal int Priority => priority;
         internal float ExpireAfterRead => expireAfterRead;
         internal float ExpireAfterSent => expireAfterSent;

@@ -31,7 +31,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5449692411436367626}
+  m_Father: {fileID: 1917266573721031825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6286646559045561764
 MonoBehaviour:
@@ -55,7 +55,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 9203087574501437297}
-  category: {fileID: 6134996118216373857}
+  category: player-request
+  categoryCapacity: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -12265,7 +12266,6 @@ Transform:
   m_Children:
   - {fileID: 4883009422473606644}
   - {fileID: 6540462610160299012}
-  - {fileID: 5449692411436367626}
   m_Father: {fileID: 1352804964407910378}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1352804966108803547
@@ -12291,7 +12291,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 1352804966108803546}
   gmMenu: {fileID: 3576604228525237608}
-  messageTypesRoot: {fileID: 5449692411436367626}
+  messageTypesRoot: {fileID: 0}
 --- !u!114 &1352804966108803546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12374,11 +12374,6 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 2679974747006087481}
   gmMenu: {fileID: 3576604228525237608}
-  hudSilent: {fileID: 7814301351383487845}
-  hudRoll: {fileID: 1352804964913694144}
-  hudQuestion: {fileID: 1352804965591358103}
-  hudEmergency: {fileID: 1352804965483923857}
-  hudGMRadio: {fileID: 3576604228509887182}
   hudNewMessage: {fileID: 7814301350741350266}
   hud: {fileID: 3576604228259143689}
   messageIcons: {fileID: 7814301350179224586}
@@ -12418,7 +12413,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6540462610160299012}
   m_Layer: 0
-  m_Name: MessageCategories
+  m_Name: MessageTypes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12471,7 +12466,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5449692411436367626}
+  m_Father: {fileID: 1917266573721031825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7343486388132167369
 MonoBehaviour:
@@ -12495,7 +12490,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7423534534259342908}
-  category: {fileID: 6134996118216373857}
+  category: player-request
+  categoryCapacity: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -21217,43 +21213,6 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!1 &3590061199761153807
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5449692411436367626}
-  m_Layer: 0
-  m_Name: MessageTypes
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5449692411436367626
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3590061199761153807}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3691452354086941465}
-  - {fileID: 7318044804903657536}
-  - {fileID: 8975200898739391021}
-  - {fileID: 423680807857031021}
-  - {fileID: 7634521670901926505}
-  - {fileID: 3481670968606074249}
-  m_Father: {fileID: 1352804966108803545}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3873465482187524977
 GameObject:
   m_ObjectHideFlags: 0
@@ -21263,8 +21222,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1917266573721031825}
-  - component: {fileID: 6134996118216373857}
-  - component: {fileID: 5011305795168539629}
   m_Layer: 0
   m_Name: PlayerRequest
   m_TagString: Untagged
@@ -21284,59 +21241,15 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3691452354086941465}
+  - {fileID: 7318044804903657536}
+  - {fileID: 8975200898739391021}
+  - {fileID: 423680807857031021}
+  - {fileID: 7634521670901926505}
+  - {fileID: 3481670968606074249}
   m_Father: {fileID: 6540462610160299012}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6134996118216373857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3873465482187524977}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5612c7132cd65d649a6527ce983bf92a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  serializationData:
-    SerializedFormat: 2
-    SerializedBytes: 
-    ReferencedUnityObjects: []
-    SerializedBytesString: 
-    Prefab: {fileID: 0}
-    PrefabModificationsReferencedUnityObjects: []
-    PrefabModifications: []
-    SerializationNodes: []
-  _udonSharpBackingUdonBehaviour: {fileID: 5011305795168539629}
-  categoryName: PlayerRequest
-  capacity: 1
---- !u!114 &5011305795168539629
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3873465482187524977}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45115577ef41a5b4ca741ed302693907, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  interactTextPlacement: {fileID: 0}
-  interactText: Use
-  interactTextGO: {fileID: 0}
-  proximity: 2
-  OutlineRenderers: []
-  SynchronizePosition: 0
-  AllowCollisionOwnershipTransfer: 0
-  Reliable: 0
-  _syncMethod: 1
-  serializedProgramAsset: {fileID: 0}
-  programSource: {fileID: 11400000, guid: 908eaad8dd29e6740b7f75999b9c38f3, type: 2}
-  serializedPublicVariablesBytesString: Ai8AAAAAATIAAABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlAFQAYQBiAGwAZQAsACAAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4AAAAAAAYBAAAAAAAAACcBBAAAAHQAeQBwAGUAAWgAAABTAHkAcwB0AGUAbQAuAEMAbwBsAGwAZQBjAHQAaQBvAG4AcwAuAEcAZQBuAGUAcgBpAGMALgBMAGkAcwB0AGAAMQBbAFsAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4ALgBJAG4AdABlAHIAZgBhAGMAZQBzAC4ASQBVAGQAbwBuAFYAYQByAGkAYQBiAGwAZQAsACAAVgBSAEMALgBVAGQAbwBuAC4AQwBvAG0AbQBvAG4AXQBdACwAIABtAHMAYwBvAHIAbABpAGIAAQEJAAAAVgBhAHIAaQBhAGIAbABlAHMALwEAAAABaAAAAFMAeQBzAHQAZQBtAC4AQwBvAGwAbABlAGMAdABpAG8AbgBzAC4ARwBlAG4AZQByAGkAYwAuAEwAaQBzAHQAYAAxAFsAWwBWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAEkAbgB0AGUAcgBmAGEAYwBlAHMALgBJAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlACwAIABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgBdAF0ALAAgAG0AcwBjAG8AcgBsAGkAYgABAAAABgEAAAAAAAAAAi8CAAAAAUkAAABWAFIAQwAuAFUAZABvAG4ALgBDAG8AbQBtAG8AbgAuAFUAZABvAG4AVgBhAHIAaQBhAGIAbABlAGAAMQBbAFsAUwB5AHMAdABlAG0ALgBJAG4AdAAzADIALAAgAG0AcwBjAG8AcgBsAGkAYgBdAF0ALAAgAFYAUgBDAC4AVQBkAG8AbgAuAEMAbwBtAG0AbwBuAAIAAAAGAgAAAAAAAAAnAQQAAAB0AHkAcABlAAEXAAAAUwB5AHMAdABlAG0ALgBTAHQAcgBpAG4AZwAsACAAbQBzAGMAbwByAGwAaQBiACcBCgAAAFMAeQBtAGIAbwBsAE4AYQBtAGUAAR8AAABfAF8AXwBVAGQAbwBuAFMAaABhAHIAcABCAGUAaABhAHYAaQBvAHUAcgBWAGUAcgBzAGkAbwBuAF8AXwBfACcBBAAAAHQAeQBwAGUAARYAAABTAHkAcwB0AGUAbQAuAEkAbgB0ADMAMgAsACAAbQBzAGMAbwByAGwAaQBiABcBBQAAAFYAYQBsAHUAZQACAAAABwUHBQcF
-  publicVariablesUnityEngineObjects: []
-  publicVariablesSerializationDataFormat: 0
 --- !u!1 &4913328016929731189
 GameObject:
   m_ObjectHideFlags: 0
@@ -21401,7 +21314,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5449692411436367626}
+  m_Father: {fileID: 1917266573721031825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2453866639365169511
 MonoBehaviour:
@@ -21425,7 +21338,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7395593940163674622}
-  category: {fileID: 6134996118216373857}
+  category: player-request
+  categoryCapacity: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -21836,7 +21750,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5449692411436367626}
+  m_Father: {fileID: 1917266573721031825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7005611327367438808
 MonoBehaviour:
@@ -21860,7 +21774,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 461202532326685068}
-  category: {fileID: 6134996118216373857}
+  category: player-request
+  categoryCapacity: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -22720,7 +22635,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5449692411436367626}
+  m_Father: {fileID: 1917266573721031825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7486177623432752938
 MonoBehaviour:
@@ -22744,7 +22659,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 28181236008308739}
-  category: {fileID: 6134996118216373857}
+  category: player-request
+  categoryCapacity: 1
   priority: 0
   expireAfterRead: 300
   expireAfterSent: 0
@@ -22999,7 +22915,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5449692411436367626}
+  m_Father: {fileID: 1917266573721031825}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8783599610126595446
 MonoBehaviour:
@@ -23023,7 +22939,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 3775356803815999468}
-  category: {fileID: 6134996118216373857}
+  category: player-request
+  categoryCapacity: 1
   priority: 1
   expireAfterRead: 0
   expireAfterSent: 0

@@ -6644,7 +6644,8 @@ PrefabInstance:
       propertyPath: serializationData.Prefab
       value: 
       objectReference: {fileID: 9223111312744244764, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 0}
     m_RemovedGameObjects:
     - {fileID: 3576604228652269013, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
     - {fileID: 3576604229625015043, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
