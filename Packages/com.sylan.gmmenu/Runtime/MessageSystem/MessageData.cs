@@ -28,6 +28,7 @@ namespace Sylan.GMMenu
         [UdonSynced] private int[] _readIds = new int[0];
         [UdonSynced] private int[] _readTimes = new int[0];
 
+        // One entry per-category
         private int[] _latestEntryIndices = new int[0];
         private int _lastSeenId;
 
@@ -92,7 +93,7 @@ namespace Sylan.GMMenu
             {
                 if (_entryIds[i] <= _lastSeenId) continue;
                 _messageLog.AppendLogEntry(owner, _entryIds[i], _entryTypes[i], _entrySentTimes[i]);
-                if (GetActiveEntryIndex(_messageSyncManager.GetTypeCategory(_entryTypes[i])) == i) hasNewActiveEntry = true;
+                if (GetActiveEntryIndex(GetEntryCategory(i)) == i) hasNewActiveEntry = true;
                 _lastSeenId = _entryIds[i];
             }
             if (hasNewActiveEntry) _messageSyncManager.SendNewMessageEvent();
@@ -104,7 +105,17 @@ namespace Sylan.GMMenu
             _latestEntryIndices = new int[_messageSyncManager.GetCategoryCount()];
             for (int i = 0; i < _latestEntryIndices.Length; i++) _latestEntryIndices[i] = -1;
             for (int i = 0; i < _entryIds.Length; i++)
-                _latestEntryIndices[_messageSyncManager.GetTypeCategory(_entryTypes[i])] = i;
+                SetLatestEntryIndex(GetEntryCategory(i), i);
+        }
+
+        private void SetLatestEntryIndex(int category, int index)
+        {
+            _latestEntryIndices[category] = index;
+        }
+
+        private int GetEntryCategory(int index)
+        {
+            return _messageSyncManager.GetTypeCategory(_entryTypes[index]);
         }
 
         private int GetActiveEntryIndex(int category)
@@ -126,8 +137,7 @@ namespace Sylan.GMMenu
         {
             for (int i = 0; i < _entryIds.Length; i++)
             {
-                int category = _messageSyncManager.GetTypeCategory(_entryTypes[i]);
-                if (GetActiveEntryIndex(category) == i) continue;
+                if (GetActiveEntryIndex(GetEntryCategory(i)) == i) continue;
                 RemoveEntry(i);
                 return;
             }
