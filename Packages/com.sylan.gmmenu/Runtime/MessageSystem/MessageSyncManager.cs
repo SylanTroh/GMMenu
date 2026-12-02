@@ -13,27 +13,84 @@ namespace Sylan.GMMenu
         [SerializeField] private Transform messageTypesRoot;
         private MessageType[] _messageTypes;
         private MessageData[] _sortedMessages = new MessageData[0];
-        // Unread Messages is also sorted
+        // Unread Messages are also sorted
         private MessageData[] _unreadMessages = new MessageData[0];
         private MessageData _localMessageData = null;
         private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
 
         private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
-        internal void RegisterMessageTypes()
+        // Message Type Arrays
+        private int[] _typeCategory = new int[0];
+        private bool[] _typeIsToggleMessage = new bool[0];
+        private int[] _typePriority = new int[0];
+        private float[] _typeExpireAfterRead = new float[0];
+        private float[] _typeExpireAfterSent = new float[0];
+        private float[] _typeStatusExpireAfterRead = new float[0];
+        private string[] _typeMessageText = new string[0];
+        private string[] _typeStatusText = new string[0];
+        private string[] _typeIconKey = new string[0];
+        // Message Category Arrays
+        private string[] _categoryNames = new string[0];
+
+        private void RegisterMessageTypes()
         {
             _messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
-            for (int i = 0; i < _messageTypes.Length; i++) _messageTypes[i].SetTypeIndex(i);
+            foreach (MessageType type in _messageTypes)
+            {
+                type.SetTypeIndex(RegisterMessageType(
+                    type.Category,
+                    type.IsToggleMessage,
+                    type.Priority,
+                    type.ExpireAfterRead,
+                    type.ExpireAfterSent,
+                    type.StatusExpireAfterRead,
+                    type.MessageText,
+                    type.StatusText,
+                    type.HudIcon != null ? type.HudIcon.name : ""));
+            }
         }
 
-        internal int RegisterMessageType(MessageType messageType)
+        private int RegisterMessageType(string category, bool isToggleMessage, int priority,
+            float expireAfterRead, float expireAfterSent, float statusExpireAfterRead,
+            string messageText, string statusText, string iconKey)
         {
-            if (messageType.GetTypeIndex() >= 0) return messageType.GetTypeIndex();
-            if (messageType.transform.parent != messageTypesRoot) messageType.transform.SetParent(messageTypesRoot);
-            Utils.ArrayUtils.Append(ref _messageTypes, messageType);
-            messageType.SetTypeIndex(_messageTypes.Length - 1);
-            return _messageTypes.Length - 1;
+            Utils.ArrayUtils.Append(ref _typeCategory, RegisterCategory(category));
+            Utils.ArrayUtils.Append(ref _typeIsToggleMessage, isToggleMessage);
+            Utils.ArrayUtils.Append(ref _typePriority, priority);
+            Utils.ArrayUtils.Append(ref _typeExpireAfterRead, expireAfterRead);
+            Utils.ArrayUtils.Append(ref _typeExpireAfterSent, expireAfterSent);
+            Utils.ArrayUtils.Append(ref _typeStatusExpireAfterRead, statusExpireAfterRead);
+            Utils.ArrayUtils.Append(ref _typeMessageText, messageText);
+            Utils.ArrayUtils.Append(ref _typeStatusText, statusText);
+            Utils.ArrayUtils.Append(ref _typeIconKey, iconKey);
+            return _typeCategory.Length - 1;
         }
+
+        private int RegisterCategory(string categoryName)
+        {
+            if (!string.IsNullOrEmpty(categoryName))
+            {
+                for (int i = 0; i < _categoryNames.Length; i++)
+                {
+                    if (_categoryNames[i] == categoryName) return i;
+                }
+            }
+            Utils.ArrayUtils.Append(ref _categoryNames, categoryName);
+            return _categoryNames.Length - 1;
+        }
+
+        internal int GetTypeCount() => _typeCategory.Length;
+        internal int GetCategoryCount() => _categoryNames.Length;
+        internal int GetTypeCategory(int type) => _typeCategory[type];
+        internal bool GetTypeIsToggleMessage(int type) => _typeIsToggleMessage[type];
+        internal int GetTypePriority(int type) => _typePriority[type];
+        internal float GetTypeExpireAfterRead(int type) => _typeExpireAfterRead[type];
+        internal float GetTypeExpireAfterSent(int type) => _typeExpireAfterSent[type];
+        internal float GetTypeStatusExpireAfterRead(int type) => _typeStatusExpireAfterRead[type];
+        internal string GetTypeMessageText(int type) => _typeMessageText[type];
+        internal string GetTypeStatusText(int type) => _typeStatusText[type];
+        internal string GetTypeIconKey(int type) => _typeIconKey[type];
 
         void Start()
         {

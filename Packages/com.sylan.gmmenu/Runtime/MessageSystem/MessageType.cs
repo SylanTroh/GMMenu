@@ -7,7 +7,7 @@ namespace Sylan.GMMenu
     public class MessageType : UdonSharpBehaviour
     {
         [SerializeField] private string category;
-        [SerializeField] private int categoryCapacity = 1;
+        [SerializeField] private bool isToggleMessage;
         [Tooltip("Lower means higher priority")]
         [Range(0, 1000)]
         [SerializeField] private int priority;
@@ -24,7 +24,9 @@ namespace Sylan.GMMenu
         private int _typeIndex = -1;
 
         internal string Category => category;
-        internal int CategoryCapacity => categoryCapacity;
+        [Tooltip("If this is checked, sending the same message twice will toggle it off. " +
+                 "Intended to be used for messages that are sent by players.")]
+        internal bool IsToggleMessage => isToggleMessage;
         internal int Priority => priority;
         internal float ExpireAfterRead => expireAfterRead;
         internal float ExpireAfterSent => expireAfterSent;
