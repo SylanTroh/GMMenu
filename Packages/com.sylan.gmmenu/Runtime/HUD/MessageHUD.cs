@@ -23,32 +23,37 @@ namespace Sylan.GMMenu
             _messageSyncManager.AddListener(this);
             permissions.AddListener(this);
         }
-        void UpdateHUDGM()
-        {
-            //Todo: Port Hud Functions
-            //DisableHUD();
-            //MessageData firstUnreadMessage = _messageSyncManager.GetFirstUnreadMessage();
-            //if (firstUnreadMessage == null) return;
-            //ShowIcon(firstUnreadMessage);
-        }
-        void UpdateHUDLocal()
+        private void UpdateHUDGM() => ShowFirstUnreadIcon(false);
+        private void UpdateHUDLocal() => ShowFirstUnreadIcon(true);
+
+        private void ShowFirstUnreadIcon(bool isLocalOnly)
         {
             DisableHUD();
-            var message = _messageSyncManager.GetLocalMessageData();
-            if (message == null) return;
-            if (message.IsNull()) return;
-            if (message.IsRead()) return;
-            ShowIcon(message);
+            MessageData localMessageData = _messageSyncManager.GetLocalMessageData();
+            int count = _messageSyncManager.GetSortedMessageCount();
+            for (int i = 0; i < count; i++)
+            {
+                MessageData message = _messageSyncManager.GetMessageData(i);
+                if (isLocalOnly && message != localMessageData) continue;
+                int category = _messageSyncManager.GetMessageCategory(i);
+                if (message.IsActiveEntryRead(category)) continue;
+                ShowIcon(message.GetActiveEntryType(category));
+                return;
+            }
         }
 
-        private void ShowIcon(MessageData message)
+        private void ShowIcon(int type)
         {
-            var type = message.GetMessageType();
-            if (type == null) return;
-            if(type.HudIcon ==  null) return;
-
+            string iconKey = _messageSyncManager.GetTypeIconKey(type);
+            if (iconKey == "") return;
+            Transform icon = messageIcons.Find(iconKey);
+            if (icon == null)
+            {
+                Debug.LogError($"[MessageHUD] No HUD icon named {iconKey} is configured.");
+                return;
+            }
             hud.SetActive(true);
-            type.HudIcon.SetActive(true);
+            icon.gameObject.SetActive(true);
         }
         void UpdateHUD()
         {
