@@ -43,9 +43,10 @@ namespace Sylan.GMMenu
         //UI Functions
         public void UpdateViewport()
         {
-            MessageData[] messages = messageSyncManager.GetMessages();
+            //Todo: Port Hud Functions
+            //MessageData[] messages = messageSyncManager.GetMessages();
             //ClearViewport();
-            ShowMessages(messages);
+            //ShowMessages(messages);
         }
         public void UpdateViewportContinuous()
         {

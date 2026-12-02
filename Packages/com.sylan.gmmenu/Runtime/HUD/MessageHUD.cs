@@ -25,10 +25,11 @@ namespace Sylan.GMMenu
         }
         void UpdateHUDGM()
         {
-            DisableHUD();
-            MessageData firstUnreadMessage = _messageSyncManager.GetFirstUnreadMessage();
-            if (firstUnreadMessage == null) return;
-            ShowIcon(firstUnreadMessage);
+            //Todo: Port Hud Functions
+            //DisableHUD();
+            //MessageData firstUnreadMessage = _messageSyncManager.GetFirstUnreadMessage();
+            //if (firstUnreadMessage == null) return;
+            //ShowIcon(firstUnreadMessage);
         }
         void UpdateHUDLocal()
         {

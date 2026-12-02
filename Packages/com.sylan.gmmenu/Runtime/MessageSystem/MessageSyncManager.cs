@@ -12,11 +12,10 @@ namespace Sylan.GMMenu
     {
         [SerializeField] private Transform messageTypesRoot;
         private MessageType[] _messageTypes;
-        private MessageData[] _sortedMessages = new MessageData[0];
-        // Unread Messages are also sorted
-        private MessageData[] _unreadMessages = new MessageData[0];
         private MessageData _localMessageData = null;
         private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
+        private MessageData[] _messageData = new MessageData[0];
+        private int[] _messageCategories = new int[0];
 
         private readonly DataDictionary _playerObjectCache = new DataDictionary();
 
@@ -190,58 +189,54 @@ namespace Sylan.GMMenu
             SetLocalMessage(type);
         }
 
-        // Sort Messages
+        internal int GetSortedMessageCount() => _messageCategories.Length;
+        internal MessageData GetMessageData(int index) => _messageData[index];
+        internal int GetMessageCategory(int index) => _messageCategories[index];
 
-        public MessageData[] GetMessages() => _sortedMessages;
-        public MessageData[] GetUnreadMessages() => _unreadMessages;
-
-        public MessageData GetFirstUnreadMessage()
+        private double GetMessageSortKey(MessageData message, int category, int currentTime)
         {
-            if (_unreadMessages.Length <= 0) return null;
-            return _unreadMessages[0];
-        }
+            int type = message.GetActiveEntryType(category);
+            double isRead = message.IsActiveEntryRead(category) ? 1e10 : 0.0;
+            int age = currentTime - message.GetActiveEntrySentTime(category);
 
-        private double GetMessageSortKey(MessageData message)
-        {
-            MessageType type = message.GetMessageType();
-            double isRead = message.IsRead() ? 1e7 : 0.0;
-
-            if (type == null) return 1000D * 1e12 + isRead + message.timeReceived;
-            int priority = Mathf.Clamp(type.Priority,0,1000);
-            return priority * 1e12 + isRead + message.timeReceived;
+            int priority = Mathf.Clamp(GetTypePriority(type), 0, 1000);
+            return priority * 1e12 + isRead - age;
         }
 
         private void SortMessages()
         {
-            var count = _playerObjectCache.Count;
+            int categoryCount = GetCategoryCount();
+            var count = _playerObjectCache.Count * categoryCount;
             double[] keys = new double[count];
+            int[] sortOrder = new int[count];
             MessageData[] messages = new MessageData[count];
+            int[] categories = new int[count];
+            int currentTime = Networking.GetServerTimeInMilliseconds();
 
             count = 0;
             var messageList = _playerObjectCache.GetValues();
             for (int i = 0; i < messageList.Count; i++)
             {
                 var message = (MessageData)messageList[i].Reference;
-                if (message.IsNull()) continue;
-                keys[count] = GetMessageSortKey(message);
-                messages[count] = message;
-                count++;
+                for (int category = 0; category < categoryCount; category++)
+                {
+                    if (message.GetActiveEntryType(category) == MessageData.MESSAGE_NULL) continue;
+                    keys[count] = GetMessageSortKey(message, category, currentTime);
+                    sortOrder[count] = count;
+                    messages[count] = message;
+                    categories[count] = category;
+                    count++;
+                }
             }
-            _sortedMessages = new MessageData[count];
+            _messageData = new MessageData[count];
+            _messageCategories = new int[count];
             // These casts are required for the Udon compiler to choose the right (exposed) method
-            Array.Sort((Array)keys, (Array)messages, 0, count);
-            Array.Copy(messages, _sortedMessages, count);
-
-            count = 0;
-            MessageData[] unreadMessages = new MessageData[_sortedMessages.Length];
-            for (int i = 0; i < _sortedMessages.Length; i++)
+            Array.Sort((Array)keys, (Array)sortOrder, 0, count);
+            for (int i = 0; i < count; i++)
             {
-                if (_sortedMessages[i].IsRead()) continue;
-                unreadMessages[count] = _sortedMessages[i];
-                count++;
+                _messageData[i] = messages[sortOrder[i]];
+                _messageCategories[i] = categories[sortOrder[i]];
             }
-            _unreadMessages = new MessageData[count];
-            Array.Copy(unreadMessages, _unreadMessages, count);
         }
 
         //Events
