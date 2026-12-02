@@ -12,6 +12,7 @@ namespace Sylan.GMMenu
         public const int MESSAGE_NULL = -1;
 
         private MessageSyncManager _messageSyncManager;
+        private MessageLog _messageLog;
 
         [UdonSynced, FieldChangeCallback(nameof(message))]
         private int _message = MESSAGE_NULL;
@@ -28,6 +29,7 @@ namespace Sylan.GMMenu
         [UdonSynced] private int[] _readTimes = new int[0];
 
         private int[] _latestEntryIndices = new int[0];
+        private int _lastSeenId;
 
         public float timeReceived = TIME_NULL;
         public float timeRead = TIME_NULL;
@@ -38,6 +40,7 @@ namespace Sylan.GMMenu
         void Start()
         {
             _messageSyncManager = gmMenu.MessageSyncManager;
+            _messageLog = gmMenu.MessageLog;
             _messageSyncManager.RegisterMessageData(Networking.GetOwner(gameObject), this);
             if (Networking.IsOwner(gameObject))
             {
@@ -64,14 +67,36 @@ namespace Sylan.GMMenu
             Utils.ArrayUtils.Append(ref _entryIds, _nextId);
             Utils.ArrayUtils.Append(ref _entrySentTimes, Networking.GetServerTimeInMilliseconds());
             _nextId++;
-            UpdateLatestEntryIndices();
+            ProcessChanges();
             RequestSerialization();
         }
 
         internal void ClearCategory(int category)
         {
             _clearedIds[category] = _nextId - 1;
+            ProcessChanges();
             RequestSerialization();
+        }
+
+        public override void OnDeserialization()
+        {
+            ProcessChanges();
+        }
+
+        private void ProcessChanges()
+        {
+            UpdateLatestEntryIndices();
+            VRCPlayerApi owner = Owner();
+            bool hasNewActiveEntry = false;
+            for (int i = 0; i < _entryIds.Length; i++)
+            {
+                if (_entryIds[i] <= _lastSeenId) continue;
+                _messageLog.AppendLogEntry(owner, _entryIds[i], _entryTypes[i], _entrySentTimes[i]);
+                if (GetActiveEntryIndex(_messageSyncManager.GetTypeCategory(_entryTypes[i])) == i) hasNewActiveEntry = true;
+                _lastSeenId = _entryIds[i];
+            }
+            if (hasNewActiveEntry) _messageSyncManager.SendNewMessageEvent();
+            else _messageSyncManager.SendMessageUpdateEvent();
         }
 
         private void UpdateLatestEntryIndices()

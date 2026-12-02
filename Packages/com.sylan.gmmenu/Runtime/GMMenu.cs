@@ -19,6 +19,9 @@ namespace Sylan.GMMenu
         private MessageSyncManager messageSyncManager;
         public MessageSyncManager MessageSyncManager { get { return messageSyncManager; } }
         [SerializeField]
+        private MessageLog messageLog;
+        public MessageLog MessageLog { get { return messageLog; } }
+        [SerializeField]
         private VoiceModeManager voiceModeManager;
         public VoiceModeManager VoiceModeManager { get { return voiceModeManager; } }
         [SerializeField]
