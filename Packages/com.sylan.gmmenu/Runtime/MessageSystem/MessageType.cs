@@ -16,7 +16,9 @@ namespace Sylan.GMMenu
         [SerializeField] private float expireAfterSent = 0f;
         [SerializeField] private float statusExpireAfterRead = 60f;
 
-        // You can use '{player}' in messageText to include the message sender's name
+        /// <summary>
+        /// You can use '{player}' in messageText to include the message sender's name
+        /// </summary>
         [SerializeField] private string messageText;
         [SerializeField] private string statusText;
         [SerializeField] private GameObject hudIcon;

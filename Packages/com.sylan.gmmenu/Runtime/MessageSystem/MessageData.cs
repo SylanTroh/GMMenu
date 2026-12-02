@@ -34,6 +34,8 @@ namespace Sylan.GMMenu
         private int[] _latestEntryIndices = new int[0];
         private int _lastSeenId;
 
+        private float _nextExpireCheckTime = -1f;
+
         public float timeReceived = TIME_NULL;
         public float timeRead = TIME_NULL;
 
@@ -72,6 +74,7 @@ namespace Sylan.GMMenu
             _nextId++;
             ProcessChanges();
             RequestSerialization();
+            ClearExpiredMessages();
         }
 
         internal void ClearCategory(int category)
@@ -105,6 +108,7 @@ namespace Sylan.GMMenu
             _readTimes[category] = Networking.GetServerTimeInMilliseconds();
             ProcessChanges();
             RequestSerialization();
+            ClearExpiredMessages();
         }
 
         [NetworkCallable]
@@ -177,11 +181,77 @@ namespace Sylan.GMMenu
             return latestIndex;
         }
 
-        private int GetActiveEntryType(int category)
+        internal int GetActiveEntryType(int category)
         {
             int activeIndex = GetActiveEntryIndex(category);
             if (activeIndex < 0) return MESSAGE_NULL;
             return _entryTypes[activeIndex];
+        }
+
+        internal int GetActiveEntryId(int category) => _entryIds[GetActiveEntryIndex(category)];
+        internal int GetActiveEntrySentTime(int category) => _entrySentTimes[GetActiveEntryIndex(category)];
+        internal bool IsActiveEntryRead(int category) => GetActiveEntryId(category) <= _readIds[category];
+
+        private void ClearExpiredMessages()
+        {
+            int currentTime = Networking.GetServerTimeInMilliseconds();
+            bool foundExpiredMessage = false;
+            float nextExpireDelay = float.MaxValue;
+            for (int category = 0; category < _latestEntryIndices.Length; category++)
+            {
+                if (GetActiveEntryIndex(category) < 0) continue;
+                float remainingTime = GetRemainingActiveTime(category, currentTime);
+                if (remainingTime <= 0f)
+                {
+                    _clearedIds[category] = _nextId - 1;
+                    foundExpiredMessage = true;
+                    continue;
+                }
+                nextExpireDelay = Mathf.Min(nextExpireDelay, remainingTime);
+            }
+            if (foundExpiredMessage)
+            {
+                ProcessChanges();
+                RequestSerialization();
+            }
+            if (nextExpireDelay < float.MaxValue) ScheduleExpireCheck(nextExpireDelay);
+        }
+
+        private float GetRemainingActiveTime(int category, int currentTime)
+        {
+            int type = GetActiveEntryType(category);
+            float remainingTime = float.MaxValue;
+
+            float expireAfterSent = _messageSyncManager.GetTypeExpireAfterSent(type);
+            if (expireAfterSent > 0f)
+            {
+                float sentAge = (currentTime - GetActiveEntrySentTime(category)) / 1000f;
+                remainingTime = Mathf.Min(remainingTime, expireAfterSent - sentAge);
+            }
+
+            float expireAfterRead = _messageSyncManager.GetTypeExpireAfterRead(type);
+            if (expireAfterRead > 0f && IsActiveEntryRead(category))
+            {
+                float readAge = (currentTime - _readTimes[category]) / 1000f;
+                remainingTime = Mathf.Min(remainingTime, expireAfterRead - readAge);
+            }
+            return remainingTime;
+        }
+
+        private void ScheduleExpireCheck(float delay)
+        {
+            float checkTime = Time.time + delay;
+            if (_nextExpireCheckTime >= 0f && checkTime >= _nextExpireCheckTime) return;
+            _nextExpireCheckTime = checkTime;
+            SendCustomEventDelayedSeconds(nameof(_CheckExpired), delay);
+        }
+
+        private const float EXPIRE_CHECK_TOLERANCE = 0.1f;
+        public void _CheckExpired()
+        {
+            if (_nextExpireCheckTime < 0f || Time.time + EXPIRE_CHECK_TOLERANCE < _nextExpireCheckTime) return;
+            _nextExpireCheckTime = -1f;
+            ClearExpiredMessages();
         }
 
         private void RemoveInactiveEntry()
