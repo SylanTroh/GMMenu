@@ -32,6 +32,14 @@ namespace Sylan.GMMenu
         private string[] _typeIconKey = new string[0];
         // Message Category Arrays
         private string[] _categoryNames = new string[0];
+        private bool _typesRegistered;
+
+        private void EnsureRegistered()
+        {
+            if (_typesRegistered) return;
+            _typesRegistered = true;
+            RegisterMessageTypes();
+        }
 
         private void RegisterMessageTypes()
         {
@@ -81,7 +89,12 @@ namespace Sylan.GMMenu
         }
 
         internal int GetTypeCount() => _typeCategory.Length;
-        internal int GetCategoryCount() => _categoryNames.Length;
+        internal int GetCategoryCount()
+        {
+            // In case MessageData calls start first
+            EnsureRegistered();
+            return _categoryNames.Length;
+        }
         internal int GetTypeCategory(int type) => _typeCategory[type];
         internal bool GetTypeIsToggleMessage(int type) => _typeIsToggleMessage[type];
         internal int GetTypePriority(int type) => _typePriority[type];
@@ -94,7 +107,7 @@ namespace Sylan.GMMenu
 
         void Start()
         {
-            RegisterMessageTypes();
+            EnsureRegistered();
         }
 
         public void RegisterMessageData(VRCPlayerApi player, MessageData messageData)

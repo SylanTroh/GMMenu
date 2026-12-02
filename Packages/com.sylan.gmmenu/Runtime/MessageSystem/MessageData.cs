@@ -16,13 +16,18 @@ namespace Sylan.GMMenu
         [UdonSynced, FieldChangeCallback(nameof(message))]
         private int _message = MESSAGE_NULL;
 
-        [UdonSynced] private int[] _messageTypes = new int[0];
-        [UdonSynced] private int[] _messageIds = new int[0];
-        [UdonSynced] private int[] _messageSentTimes = new int[0];
-        [UdonSynced] private int   _nextId = 0;
-        [UdonSynced] private int[] _readPlayers = new int[0];
+        // The total number of messages stored per-player is ENTRY_RING_BUFFER + GetCategoryCount()
+        private const int ENTRY_RING_BUFFER = 8;
+
+        [UdonSynced] private int[] _entryTypes = new int[0];
+        [UdonSynced] private int[] _entryIds = new int[0];
+        [UdonSynced] private int[] _entrySentTimes = new int[0];
+        [UdonSynced] private int   _nextId = 1;
+        [UdonSynced] private int[] _clearedIds = new int[0];
         [UdonSynced] private int[] _readIds = new int[0];
         [UdonSynced] private int[] _readTimes = new int[0];
+
+        private int[] _latestEntryIndices = new int[0];
 
         public float timeReceived = TIME_NULL;
         public float timeRead = TIME_NULL;
@@ -34,9 +39,82 @@ namespace Sylan.GMMenu
         {
             _messageSyncManager = gmMenu.MessageSyncManager;
             _messageSyncManager.RegisterMessageData(Networking.GetOwner(gameObject), this);
+            if (Networking.IsOwner(gameObject))
+            {
+                int categoryCount = _messageSyncManager.GetCategoryCount();
+                _clearedIds = new int[categoryCount];
+                _readIds = new int[categoryCount];
+                _readTimes = new int[categoryCount];
+            }
+            UpdateLatestEntryIndices();
         }
 
         public VRCPlayerApi Owner() => Networking.GetOwner(gameObject);
+
+        internal void Send(int type)
+        {
+            int category = _messageSyncManager.GetTypeCategory(type);
+            if (_messageSyncManager.GetTypeIsToggleMessage(type) && GetActiveEntryType(category) == type)
+            {
+                ClearCategory(category);
+                return;
+            }
+            if (_entryIds.Length >= _messageSyncManager.GetCategoryCount() + ENTRY_RING_BUFFER) RemoveInactiveEntry();
+            Utils.ArrayUtils.Append(ref _entryTypes, type);
+            Utils.ArrayUtils.Append(ref _entryIds, _nextId);
+            Utils.ArrayUtils.Append(ref _entrySentTimes, Networking.GetServerTimeInMilliseconds());
+            _nextId++;
+            UpdateLatestEntryIndices();
+            RequestSerialization();
+        }
+
+        internal void ClearCategory(int category)
+        {
+            _clearedIds[category] = _nextId - 1;
+            RequestSerialization();
+        }
+
+        private void UpdateLatestEntryIndices()
+        {
+            _latestEntryIndices = new int[_messageSyncManager.GetCategoryCount()];
+            for (int i = 0; i < _latestEntryIndices.Length; i++) _latestEntryIndices[i] = -1;
+            for (int i = 0; i < _entryIds.Length; i++)
+                _latestEntryIndices[_messageSyncManager.GetTypeCategory(_entryTypes[i])] = i;
+        }
+
+        private int GetActiveEntryIndex(int category)
+        {
+            int latestIndex = _latestEntryIndices[category];
+            // If no entry or entry has already been cleared
+            if (latestIndex < 0 || _entryIds[latestIndex] <= _clearedIds[category]) return -1;
+            return latestIndex;
+        }
+
+        private int GetActiveEntryType(int category)
+        {
+            int activeIndex = GetActiveEntryIndex(category);
+            if (activeIndex < 0) return MESSAGE_NULL;
+            return _entryTypes[activeIndex];
+        }
+
+        private void RemoveInactiveEntry()
+        {
+            for (int i = 0; i < _entryIds.Length; i++)
+            {
+                int category = _messageSyncManager.GetTypeCategory(_entryTypes[i]);
+                if (GetActiveEntryIndex(category) == i) continue;
+                RemoveEntry(i);
+                return;
+            }
+            Debug.LogError($"[MessageData] No inactive entry available to remove.");
+        }
+
+        private void RemoveEntry(int index)
+        {
+            Utils.ArrayUtils.RemoveAt(ref _entryTypes, index);
+            Utils.ArrayUtils.RemoveAt(ref _entryIds, index);
+            Utils.ArrayUtils.RemoveAt(ref _entrySentTimes, index);
+        }
 
         public int message
         {

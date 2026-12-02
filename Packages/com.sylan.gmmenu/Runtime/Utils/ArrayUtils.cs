@@ -19,6 +19,13 @@ namespace Sylan.GMMenu.Utils
 
             array = newArray;
         }
+        public static void RemoveAt<T>(ref T[] array, int index)
+        {
+            var newArray = new T[array.Length - 1];
+            Array.Copy(array, 0, newArray, 0, index);
+            Array.Copy(array, index + 1, newArray, index, newArray.Length - index);
+            array = newArray;
+        }
         public static T Pop<T>(ref T[] array)
         {
             // Handle an empty array
