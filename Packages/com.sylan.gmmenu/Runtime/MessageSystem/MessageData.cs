@@ -1,6 +1,8 @@
 ﻿using UdonSharp;
 using UnityEngine;
+using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
+using VRC.Udon.Common.Interfaces;
 
 namespace Sylan.GMMenu
 {
@@ -77,6 +79,55 @@ namespace Sylan.GMMenu
             _clearedIds[category] = _nextId - 1;
             ProcessChanges();
             RequestSerialization();
+        }
+
+        internal void MarkRead(int id)
+        {
+            if (Networking.IsOwner(gameObject)) RequestMarkRead(id);
+            else SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestMarkRead), id);
+        }
+
+        internal void MarkUnread(int id)
+        {
+            if (Networking.IsOwner(gameObject)) RequestMarkUnread(id);
+            else SendCustomNetworkEvent(NetworkEventTarget.Owner, nameof(RequestMarkUnread), id);
+        }
+
+        [NetworkCallable]
+        public void RequestMarkRead(int id)
+        {
+            if (!Networking.IsOwner(gameObject)) return;
+            int index = FindEntryIndex(id);
+            if (index < 0) return;
+            int category = GetEntryCategory(index);
+            if (id <= _readIds[category]) return;
+            _readIds[category] = id;
+            _readTimes[category] = Networking.GetServerTimeInMilliseconds();
+            ProcessChanges();
+            RequestSerialization();
+        }
+
+        [NetworkCallable]
+        public void RequestMarkUnread(int id)
+        {
+            if (!Networking.IsOwner(gameObject)) return;
+            int index = FindEntryIndex(id);
+            if (index < 0) return;
+            int category = GetEntryCategory(index);
+            if (_readIds[category] != id) return;
+            _readIds[category] = id - 1;
+            _readTimes[category] = 0;
+            ProcessChanges();
+            RequestSerialization();
+        }
+
+        private int FindEntryIndex(int id)
+        {
+            for (int i = 0; i < _entryIds.Length; i++)
+            {
+                if (_entryIds[i] == id) return i;
+            }
+            return -1;
         }
 
         public override void OnDeserialization()
