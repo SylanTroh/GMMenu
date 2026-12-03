@@ -148,48 +148,23 @@ namespace Sylan.GMMenu
             }
             return _messageTypes[index];
         }
-        internal MessageType GetLocalMessageType()
-        {
-            if (_localMessageData == null) return null;
-            return _localMessageData.GetMessageType();
-        }
-
-        [Obsolete("Use GetMessageData().message instead.")]
-        public int GetLocalMessageValue()
-        {
-            if (_localMessageData == null) return MessageData.MESSAGE_NULL;
-            return _localMessageData.message;
-        }
-
-        internal void SetLocalMessage(MessageType type)
+        public void SendLocalMessage(int type)
         {
             if (_localMessageData == null) return;
-            if (!type.IsEnabled()) return;
-            int index = type.GetTypeIndex();
-            if (index < 0 || index >= _messageTypes.Length)
-            {
-                Debug.LogError($"[MessageSyncManager] Tried to set invalid message index {type.name}: {index}.");
-                return;
-            }
-            _localMessageData.message = index;
+            if (!IsValidType(type)) return;
+            _localMessageData.Send(type);
         }
-        internal void ClearLocalMessage()
+        public void ClearLocalMessage(int type)
         {
             if (_localMessageData == null) return;
-            _localMessageData.message = MessageData.MESSAGE_NULL;
+            if (!IsValidType(type)) return;
+            _localMessageData.ClearCategory(GetTypeCategory(type));
         }
-
-        [Obsolete("Use SetLocalMessage() or ClearLocalMessage() instead")]
-        public void SetMessage(VRCPlayerApi player, int typeIndex)
+        private bool IsValidType(int type)
         {
-            if (typeIndex == MessageData.MESSAGE_NULL)
-            {
-                ClearLocalMessage();
-                return;
-            }
-            MessageType type = GetMessageType(typeIndex);
-            if (type == null) return;
-            SetLocalMessage(type);
+            if (type >= 0 && type < GetTypeCount()) return true;
+            Debug.LogError($"[MessageSyncManager] Invalid message type {type}.");
+            return false;
         }
 
         internal int GetSortedMessageCount() => _messageCategories.Length;

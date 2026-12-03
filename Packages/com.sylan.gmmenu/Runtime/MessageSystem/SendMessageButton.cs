@@ -8,13 +8,7 @@ namespace Sylan.GMMenu
     {
         [SerializeField] private MessageType messageType;
 
-        public void _Toggle()
-        {
-            if (gmMenu.MessageSyncManager.GetLocalMessageType() == messageType)
-                gmMenu.MessageSyncManager.ClearLocalMessage();
-            else
-                gmMenu.MessageSyncManager.SetLocalMessage(messageType);
-        }
+        public void _Toggle() => gmMenu.MessageSyncManager.SendLocalMessage(messageType.GetTypeIndex());
 
         public void OnEnable()
         {
