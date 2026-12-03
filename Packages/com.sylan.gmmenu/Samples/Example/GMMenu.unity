@@ -2236,6 +2236,10 @@ PrefabInstance:
       propertyPath: serializationData.Prefab
       value: 
       objectReference: {fileID: 1319742967821428876, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+    - target: {fileID: 1320415870669885846, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+      propertyPath: serializationData.Prefab
+      value: 
+      objectReference: {fileID: 1320415870669885846, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
     - target: {fileID: 1337595657821167729, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
       propertyPath: serializedProgramAsset
       value: 
