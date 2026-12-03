@@ -1,6 +1,7 @@
 ﻿using UdonSharp;
 using UnityEngine;
 using UnityEngine.UI;
+using VRC.SDKBase;
 
 namespace Sylan.GMMenu
 {
@@ -9,25 +10,28 @@ namespace Sylan.GMMenu
     {
         private MessageSyncManager _messageSyncManager;
         [SerializeField] private Text status;
+        [SerializeField] private string statusCategory = "player-request";
+        private int _category;
+        private float _nextStatusRefreshTime = -1f;
         void Start()
         {
             _messageSyncManager = gmMenu.MessageSyncManager;
+            if (!_messageSyncManager.TryGetCategoryIndex(statusCategory, out _category))
+            {
+                Debug.LogError($"[PlayerActionsPanel] No message category named {statusCategory}.");
+                return;
+            }
 
-            SendCustomEventDelayedSeconds(nameof(EnableNewMessageListener), 0.0f);
+            SendCustomEventDelayedFrames(nameof(EnableNewMessageListener), 1);
         }
         public void EnableNewMessageListener()
         {
             _messageSyncManager.AddListener(this);
         }
 
-        public void OnNewMessage()
-        {
-            SetStatus();
-        }
-        public void OnUpdateMessage()
-        {
-            SetStatus();
-        }
+        public void OnNewMessage() => SetStatus();
+        public void OnMessageUpdate() => SetStatus();
+
         private void SetStatus()
         {
             status.text = BuildStatusText();
@@ -35,20 +39,35 @@ namespace Sylan.GMMenu
 
         private string BuildStatusText()
         {
-            var message = _messageSyncManager.GetLocalMessageData();
+            MessageData message = _messageSyncManager.GetLocalMessageData();
             if (message == null) return "";
-            if (message.IsNull())  return "";
-            var type = message.GetMessageType();
-            if (type == null) return "";
-            if (string.IsNullOrEmpty(type.StatusText)) return "";
+            int type = message.GetActiveEntryType(_category);
+            if (type == MessageData.MESSAGE_NULL) return "";
+            string statusText = _messageSyncManager.GetTypeStatusText(type);
+            if (string.IsNullOrEmpty(statusText)) return "";
+            if (!message.IsActiveEntryRead(_category)) return statusText + " Waiting for GM";
 
-            if (message.IsRead())
-            {
-                if (Time.time - message.timeRead > type.StatusExpireAfterRead) return "";
-                return type.StatusText + " GM Present";
-            }
+            float readAge = (Networking.GetServerTimeInMilliseconds() - message.GetActiveEntryReadTime(_category)) / 1000f;
+            float remainingTime = _messageSyncManager.GetTypeStatusExpireAfterRead(type) - readAge;
+            if (remainingTime <= 0f) return "";
+            ScheduleStatusRefresh(remainingTime);
+            return statusText + " GM Present";
+        }
 
-            return type.StatusText + " Waiting for GM";
+        private void ScheduleStatusRefresh(float delay)
+        {
+            float refreshTime = Time.time + delay;
+            if (_nextStatusRefreshTime >= 0f && refreshTime >= _nextStatusRefreshTime) return;
+            _nextStatusRefreshTime = refreshTime;
+            SendCustomEventDelayedSeconds(nameof(_RefreshStatus), delay);
+        }
+
+        private const float STATUS_REFRESH_TOLERANCE = 0.1f;
+        public void _RefreshStatus()
+        {
+            if (_nextStatusRefreshTime < 0f || Time.time + STATUS_REFRESH_TOLERANCE < _nextStatusRefreshTime) return;
+            _nextStatusRefreshTime = -1f;
+            SetStatus();
         }
     }
 }

@@ -191,6 +191,7 @@ namespace Sylan.GMMenu
         internal int GetActiveEntryId(int category) => _entryIds[GetActiveEntryIndex(category)];
         internal int GetActiveEntrySentTime(int category) => _entrySentTimes[GetActiveEntryIndex(category)];
         internal bool IsActiveEntryRead(int category) => GetActiveEntryId(category) <= _readIds[category];
+        internal int GetActiveEntryReadTime(int category) => _readTimes[category];
         public string PrintMessage(int category)
             => _messageSyncManager.PrintMessage(GetActiveEntryType(category), Owner().displayName);
 

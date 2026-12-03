@@ -94,6 +94,16 @@ namespace Sylan.GMMenu
             EnsureRegistered();
             return _categoryNames.Length;
         }
+        internal bool TryGetCategoryIndex(string categoryName, out int category)
+        {
+            EnsureRegistered();
+            for (category = 0; category < _categoryNames.Length; category++)
+            {
+                if (_categoryNames[category] == categoryName) return true;
+            }
+            category = -1;
+            return false;
+        }
         internal int GetTypeCategory(int type) => _typeCategory[type];
         internal bool GetTypeIsToggleMessage(int type) => _typeIsToggleMessage[type];
         internal int GetTypePriority(int type) => _typePriority[type];
