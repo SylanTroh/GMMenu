@@ -191,6 +191,8 @@ namespace Sylan.GMMenu
         internal int GetActiveEntryId(int category) => _entryIds[GetActiveEntryIndex(category)];
         internal int GetActiveEntrySentTime(int category) => _entrySentTimes[GetActiveEntryIndex(category)];
         internal bool IsActiveEntryRead(int category) => GetActiveEntryId(category) <= _readIds[category];
+        public string PrintMessage(int category)
+            => _messageSyncManager.PrintMessage(GetActiveEntryType(category), Owner().displayName);
 
         private void ClearExpiredMessages()
         {
@@ -300,12 +302,6 @@ namespace Sylan.GMMenu
         }
         internal bool IsNull() => _message == MESSAGE_NULL;
 
-        public string PrintMessage()
-        {
-            var type = GetMessageType();
-            if (type == null) return "Invalid Message.";
-            return type.MessageText.Replace("{player}", Owner().displayName);
-        }
         public bool IsRead()
         {
             return isReadLocal || isReadRemote;

@@ -104,6 +104,9 @@ namespace Sylan.GMMenu
         internal string GetTypeStatusText(int type) => _typeStatusText[type];
         internal string GetTypeIconKey(int type) => _typeIconKey[type];
 
+        public string PrintMessage(int type, string playerName)
+            => GetTypeMessageText(type).Replace("{player}", playerName);
+
         void Start()
         {
             EnsureRegistered();
