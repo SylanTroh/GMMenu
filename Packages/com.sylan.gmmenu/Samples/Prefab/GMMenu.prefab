@@ -56,7 +56,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 9203087574501437297}
   category: player-request
-  isToggleMessage: 0
+  isToggleMessage: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -12495,7 +12495,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7423534534259342908}
   category: player-request
-  isToggleMessage: 0
+  isToggleMessage: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -21343,7 +21343,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7395593940163674622}
   category: player-request
-  isToggleMessage: 0
+  isToggleMessage: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -21775,7 +21775,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 461202532326685068}
   category: player-request
-  isToggleMessage: 0
+  isToggleMessage: 1
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -22660,7 +22660,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 28181236008308739}
   category: player-request
-  isToggleMessage: 0
+  isToggleMessage: 1
   priority: 0
   expireAfterRead: 300
   expireAfterSent: 0
@@ -22940,7 +22940,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 3775356803815999468}
   category: player-request
-  isToggleMessage: 0
+  isToggleMessage: 1
   priority: 1
   expireAfterRead: 0
   expireAfterSent: 0
