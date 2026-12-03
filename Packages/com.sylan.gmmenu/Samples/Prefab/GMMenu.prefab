@@ -1476,6 +1476,7 @@ MonoBehaviour:
   _udonSharpBackingUdonBehaviour: {fileID: 1352804964297919733}
   gmMenu: {fileID: 3576604228525237608}
   status: {fileID: 1352804963985287853}
+  statusCategory: player-request
 --- !u!114 &1352804964297919733
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2727,8 +2728,8 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 1352804964497047927}
   gmMenu: {fileID: 3576604228525237608}
-  AlertTemplate: {fileID: 1352804964502774468}
-  AlertListContent: {fileID: 1352804965239456954}
+  alertTemplate: {fileID: 1352804964502774468}
+  alertListContent: {fileID: 1352804965239456954}
 --- !u!114 &1352804964497047927
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21680,10 +21681,6 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 4876449841838256095}
   gmMenu: {fileID: 3576604228525237608}
-  timeReceived: 0
-  timeRead: 0
-  isReadLocal: 1
-  isReadRemote: 1
 --- !u!114 &4876449841838256095
 MonoBehaviour:
   m_ObjectHideFlags: 0
