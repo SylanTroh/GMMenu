@@ -171,11 +171,11 @@ namespace Sylan.GMMenu
         internal MessageData GetMessageData(int index) => _messageData[index];
         internal int GetMessageCategory(int index) => _messageCategories[index];
 
-        private double GetMessageSortKey(MessageData message, int category, int currentTime)
+        private double GetMessageSortKey(MessageData message, int category, double currentTime)
         {
             int type = message.GetActiveEntryType(category);
             double isRead = message.IsActiveEntryRead(category) ? 1e10 : 0.0;
-            int age = currentTime - message.GetActiveEntrySentTime(category);
+            double age = Networking.CalculateServerDeltaTime(currentTime, message.GetActiveEntrySentTime(category));
 
             int priority = Mathf.Clamp(GetTypePriority(type), 0, 1000);
             return priority * 1e12 + isRead - age;
@@ -189,7 +189,7 @@ namespace Sylan.GMMenu
             int[] sortOrder = new int[count];
             MessageData[] messages = new MessageData[count];
             int[] categories = new int[count];
-            int currentTime = Networking.GetServerTimeInMilliseconds();
+            double currentTime = Networking.GetServerTimeInSeconds();
 
             count = 0;
             var messageList = _playerObjectCache.GetValues();

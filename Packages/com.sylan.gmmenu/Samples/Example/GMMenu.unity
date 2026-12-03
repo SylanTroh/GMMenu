@@ -1385,6 +1385,11 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &922153866 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7950736720092353442, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+  m_PrefabInstance: {fileID: 1430393166}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -2017,6 +2022,10 @@ MonoBehaviour:
     ID: 1129
     SerializedTypeNames:
     - VRC.Udon.UdonBehaviour
+  - gameObject: {fileID: 922153866}
+    ID: 1130
+    SerializedTypeNames:
+    - VRC.Udon.UdonBehaviour
   portraitCameraPositionOffset: {x: 0, y: 0, z: 0}
   portraitCameraRotationOffset: {x: 0, y: 1, z: 0, w: -0.00000004371139}
   PlayerPersistence:
@@ -2236,6 +2245,10 @@ PrefabInstance:
       propertyPath: serializationData.Prefab
       value: 
       objectReference: {fileID: 1319742967821428876, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+    - target: {fileID: 1320415870669885846, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+      propertyPath: gmMenu
+      value: 
+      objectReference: {fileID: 216009947}
     - target: {fileID: 1320415870669885846, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
       propertyPath: serializationData.Prefab
       value: 
@@ -3716,6 +3729,14 @@ PrefabInstance:
       propertyPath: serializationData.Prefab
       value: 
       objectReference: {fileID: 2067424131220584940, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+    - target: {fileID: 2070276056379815567, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2070276056379815567, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2087816753525926463, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
       propertyPath: serializedProgramAsset
       value: 
@@ -5624,6 +5645,10 @@ PrefabInstance:
       propertyPath: serializedProgramAsset
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 5096472781863467170, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
+      propertyPath: serializationData.Prefab
+      value: 
+      objectReference: {fileID: 5096472781863467170, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
     - target: {fileID: 5182752774717111432, guid: 4351c432d0cc2304ca29728c308703c9, type: 3}
       propertyPath: serializedProgramAsset
       value: 

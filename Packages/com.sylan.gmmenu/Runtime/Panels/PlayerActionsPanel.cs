@@ -47,7 +47,7 @@ namespace Sylan.GMMenu
             if (string.IsNullOrEmpty(statusText)) return "";
             if (!message.IsActiveEntryRead(_category)) return statusText + " Waiting for GM";
 
-            float readAge = (Networking.GetServerTimeInMilliseconds() - message.GetActiveEntryReadTime(_category)) / 1000f;
+            float readAge = (float)Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), message.GetActiveEntryReadTime(_category));
             float remainingTime = _messageSyncManager.GetTypeStatusExpireAfterRead(type) - readAge;
             if (remainingTime <= 0f) return "";
             ScheduleStatusRefresh(remainingTime);

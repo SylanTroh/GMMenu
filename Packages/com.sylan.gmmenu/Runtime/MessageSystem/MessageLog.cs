@@ -1,30 +1,29 @@
 ﻿using System;
 using UdonSharp;
+using UnityEngine;
 using VRC.SDK3.Data;
 using VRC.SDKBase;
 
 namespace Sylan.GMMenu
 {
-    [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
+    [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MessageLog : GMMenuPart
     {
         private const int LOG_CAPACITY = 1024;
-        private const float SERIALIZATION_DELAY = 10f;
 
-        [UdonSynced] private int[] _logPlayerIds = new int[0];
-        [UdonSynced] private int[] _logIds = new int[0];
-        [UdonSynced] private int[] _logTypes = new int[0];
-        [UdonSynced] private int[] _logSentTimes = new int[0];
-        [UdonSynced] private int[] _namePlayerIds = new int[0];
-        [UdonSynced] private string[] _names = new string[0];
+        private int[] _logPlayerIds = new int[0];
+        private int[] _logIds = new int[0];
+        private int[] _logTypes = new int[0];
+        private double[] _logSentTimes = new double[0];
+        private int[] _namePlayerIds = new int[0];
+        private string[] _names = new string[0];
 
         private readonly DataDictionary _latestLoggedIds = new DataDictionary();
         private readonly DataDictionary _playerNames = new DataDictionary();
-        private int _logVersion;
-        private int _playersJoinedSinceLastSerialization;
+        private UdonSharpBehaviour[] _logUpdateEventListeners = new UdonSharpBehaviour[0];
         private int _messagesSinceLastCleanup;
 
-        internal void AppendLogEntry(VRCPlayerApi sender, int id, int type, int sentTime)
+        internal void AppendLogEntry(VRCPlayerApi sender, int id, int type, double sentTime)
         {
             int playerId = sender.playerId;
             if (_latestLoggedIds.TryGetValue(playerId, TokenType.Int, out DataToken latestId) && id <= latestId.Int) return;
@@ -36,7 +35,8 @@ namespace Sylan.GMMenu
             Utils.ArrayUtils.Append(ref _logIds, id);
             Utils.ArrayUtils.Append(ref _logTypes, type);
             Utils.ArrayUtils.Append(ref _logSentTimes, sentTime);
-            _logVersion++;
+            Debug.Log($"[MessageLog] {GetPlayerName(playerId)} ({playerId}) #{id}: {gmMenu.MessageSyncManager.PrintMessage(type, GetPlayerName(playerId))}");
+            SendLogUpdateEvent();
 
             _messagesSinceLastCleanup++;
             if (_messagesSinceLastCleanup < LOG_CAPACITY) return;
@@ -45,11 +45,10 @@ namespace Sylan.GMMenu
         }
 
         internal int GetLogCount() => _logIds.Length;
-        internal int GetLogVersion() => _logVersion;
         internal int GetLogPlayerId(int index) => _logPlayerIds[index];
         internal int GetLogId(int index) => _logIds[index];
         internal int GetLogType(int index) => _logTypes[index];
-        internal int GetLogSentTime(int index) => _logSentTimes[index];
+        internal double GetLogSentTime(int index) => _logSentTimes[index];
 
         internal string GetPlayerName(int playerId)
         {
@@ -72,40 +71,14 @@ namespace Sylan.GMMenu
             Utils.ArrayUtils.RemoveAt(ref _logSentTimes, 0);
         }
 
-        public override void OnPlayerJoined(VRCPlayerApi player)
+        public void AddListener(UdonSharpBehaviour b)
         {
-            ScheduleSerialization();
+            Utils.ArrayUtils.Append(ref _logUpdateEventListeners, b);
         }
 
-        public override void OnPlayerLeft(VRCPlayerApi player)
+        private void SendLogUpdateEvent()
         {
-            ScheduleSerialization();
-        }
-
-        private void ScheduleSerialization()
-        {
-            if (!Networking.IsOwner(gameObject)) return;
-            _playersJoinedSinceLastSerialization++;
-            if (_playersJoinedSinceLastSerialization > 1) return;
-            SendCustomEventDelayedSeconds(nameof(_DelayedSerialize), SERIALIZATION_DELAY);
-        }
-
-        public void _DelayedSerialize()
-        {
-            bool hasPlayerJoinedSinceScheduled = _playersJoinedSinceLastSerialization > 1;
-            _playersJoinedSinceLastSerialization = 0;
-            if (!Networking.IsOwner(gameObject)) return;
-            RequestSerialization();
-            if (!hasPlayerJoinedSinceScheduled) return;
-            _playersJoinedSinceLastSerialization = 1;
-            SendCustomEventDelayedSeconds(nameof(_DelayedSerialize), SERIALIZATION_DELAY);
-        }
-
-        public override void OnDeserialization()
-        {
-            RebuildLatestLoggedIds();
-            RebuildPlayerNames();
-            _logVersion++;
+            Utils.Events.SendEvent("OnLogUpdate", _logUpdateEventListeners);
         }
 
         /// <summary>

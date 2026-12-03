@@ -12,6 +12,7 @@ namespace Sylan.GMMenu
     {
         private MessageData _messageData;
         private int _entryId;
+        private double _sentTime;
 
         [SerializeField] Text alertMessage;
         [SerializeField] Text timePassed;
@@ -36,11 +37,14 @@ namespace Sylan.GMMenu
 
             alertMessage.text += _messageData.PrintMessage(category);
 
-            timePassed.text = PrettyPrintTime(_messageData.GetActiveEntrySentTime(category));
+            _sentTime = _messageData.GetActiveEntrySentTime(category);
+            UpdateTimeSinceSent();
             SetMarkReadButton(isRead);
 
             if(!gameObject.activeSelf) gameObject.SetActive(true);
         }
+        internal void UpdateTimeSinceSent() => timePassed.text = PrettyPrintTime(_sentTime);
+
         void SetMarkReadButton(bool isRead)
         {
             markReadButton.SetActive(!isRead);
@@ -50,9 +54,9 @@ namespace Sylan.GMMenu
         public void MarkRead() => _messageData.MarkRead(_entryId);
         public void UndoRead() => _messageData.MarkUnread(_entryId);
 
-        string PrettyPrintTime(int sentTime)
+        string PrettyPrintTime(double sentTime)
         {
-            float timePassed = (Networking.GetServerTimeInMilliseconds() - sentTime) / 1000.0f;
+            double timePassed = Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), sentTime);
             if (timePassed < 60) return Math.Floor(timePassed).ToString() + "s";
             timePassed /= 60;
             if (timePassed < 60) return Math.Floor(timePassed).ToString() + "m";

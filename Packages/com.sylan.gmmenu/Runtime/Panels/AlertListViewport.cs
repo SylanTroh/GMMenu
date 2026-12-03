@@ -8,6 +8,8 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class AlertListViewport : GMMenuPart
     {
+        private const float TIME_UPDATE_INTERVAL = 1f;
+
         [FormerlySerializedAs("AlertTemplate")]
         [SerializeField] private GameObject alertTemplate;
         [FormerlySerializedAs("AlertListContent")]
@@ -17,6 +19,8 @@ namespace Sylan.GMMenu
         private GMMenuToggle _menuToggle;
 
         private MessagePanel[] _panels = new MessagePanel[0];
+        private bool _needsUpdate;
+        private bool _isTimeUpdateScheduled;
  
         private void Start()
         {
@@ -27,21 +31,38 @@ namespace Sylan.GMMenu
             _messageSyncManager.AddListener(this);
         }
 
+        internal void ToggleViewportContent(bool isVisible)
+        {
+            alertListContent.gameObject.SetActive(isVisible);
+            if (isVisible) UpdateViewport();
+        }
+
+        private bool IsContentVisible() => alertListContent.gameObject.activeSelf;
+
         // Events
         public void OnMenuToggleOn()
         {
-            UpdateViewportContinuous();
+            if (IsContentVisible()) UpdateViewport();
         }
-        public void OnNewMessage()
+        public void OnNewMessage() => ScheduleViewportUpdate();
+        public void OnMessageUpdate() => ScheduleViewportUpdate();
+
+        private void ScheduleViewportUpdate()
         {
-            UpdateViewport();
-        }
-        public void OnMessageUpdate()
-        {
-            UpdateViewport();
+            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            if (_needsUpdate) return;
+            _needsUpdate = true;
+            SendCustomEventDelayedFrames(nameof(_UpdateViewport), 1);
         }
         //UI Functions
-        public void UpdateViewport()
+        public void _UpdateViewport()
+        {
+            _needsUpdate = false;
+            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            UpdateViewport();
+        }
+
+        private void UpdateViewport()
         {
             int count = _messageSyncManager.GetSortedMessageCount();
             for (int i = 0; i < count; i++)
@@ -53,11 +74,25 @@ namespace Sylan.GMMenu
             {
                 _panels[i].gameObject.SetActive(false);
             }
+            ScheduleTimeSinceSentUpdate();
         }
-        public void UpdateViewportContinuous()
+
+        private void ScheduleTimeSinceSentUpdate()
         {
-            UpdateViewport();
-            if(_menuToggle.MenuState()) SendCustomEventDelayedSeconds(nameof(UpdateViewportContinuous), 5.0f);
+            if (_isTimeUpdateScheduled) return;
+            _isTimeUpdateScheduled = true;
+            SendCustomEventDelayedSeconds(nameof(_UpdateTimeSinceSent), TIME_UPDATE_INTERVAL);
+        }
+
+        public void _UpdateTimeSinceSent()
+        {
+            _isTimeUpdateScheduled = false;
+            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            foreach (MessagePanel panel in _panels)
+            {
+                if (panel.gameObject.activeSelf) panel.UpdateTimeSinceSent();
+            }
+            ScheduleTimeSinceSentUpdate();
         }
 
         private void InstantiateMessagePanel()

@@ -19,11 +19,11 @@ namespace Sylan.GMMenu
 
         [UdonSynced] private int[] _entryTypes = new int[0];
         [UdonSynced] private int[] _entryIds = new int[0];
-        [UdonSynced] private int[] _entrySentTimes = new int[0];
+        [UdonSynced] private double[] _entrySentTimes = new double[0];
         [UdonSynced] private int   _nextId = 1;
         [UdonSynced] private int[] _clearedIds = new int[0];
         [UdonSynced] private int[] _readIds = new int[0];
-        [UdonSynced] private int[] _readTimes = new int[0];
+        [UdonSynced] private double[] _readTimes = new double[0];
 
         // One entry per-category
         private int[] _latestEntryIndices = new int[0];
@@ -41,7 +41,7 @@ namespace Sylan.GMMenu
                 int categoryCount = _messageSyncManager.GetCategoryCount();
                 _clearedIds = new int[categoryCount];
                 _readIds = new int[categoryCount];
-                _readTimes = new int[categoryCount];
+                _readTimes = new double[categoryCount];
             }
             UpdateLatestEntryIndices();
         }
@@ -59,7 +59,7 @@ namespace Sylan.GMMenu
             if (_entryIds.Length >= _messageSyncManager.GetCategoryCount() + ENTRY_RING_BUFFER) RemoveInactiveEntry();
             Utils.ArrayUtils.Append(ref _entryTypes, type);
             Utils.ArrayUtils.Append(ref _entryIds, _nextId);
-            Utils.ArrayUtils.Append(ref _entrySentTimes, Networking.GetServerTimeInMilliseconds());
+            Utils.ArrayUtils.Append(ref _entrySentTimes, Networking.GetServerTimeInSeconds());
             _nextId++;
             ProcessChanges();
             RequestSerialization();
@@ -94,7 +94,7 @@ namespace Sylan.GMMenu
             int category = GetEntryCategory(index);
             if (id <= _readIds[category]) return;
             _readIds[category] = id;
-            _readTimes[category] = Networking.GetServerTimeInMilliseconds();
+            _readTimes[category] = Networking.GetServerTimeInSeconds();
             ProcessChanges();
             RequestSerialization();
             ClearExpiredMessages();
@@ -178,15 +178,15 @@ namespace Sylan.GMMenu
         }
 
         internal int GetActiveEntryId(int category) => _entryIds[GetActiveEntryIndex(category)];
-        internal int GetActiveEntrySentTime(int category) => _entrySentTimes[GetActiveEntryIndex(category)];
+        internal double GetActiveEntrySentTime(int category) => _entrySentTimes[GetActiveEntryIndex(category)];
         internal bool IsActiveEntryRead(int category) => GetActiveEntryId(category) <= _readIds[category];
-        internal int GetActiveEntryReadTime(int category) => _readTimes[category];
+        internal double GetActiveEntryReadTime(int category) => _readTimes[category];
         public string PrintMessage(int category)
             => _messageSyncManager.PrintMessage(GetActiveEntryType(category), Owner().displayName);
 
         private void ClearExpiredMessages()
         {
-            int currentTime = Networking.GetServerTimeInMilliseconds();
+            double currentTime = Networking.GetServerTimeInSeconds();
             bool foundExpiredMessage = false;
             float nextExpireDelay = float.MaxValue;
             for (int category = 0; category < _latestEntryIndices.Length; category++)
@@ -209,7 +209,7 @@ namespace Sylan.GMMenu
             if (nextExpireDelay < float.MaxValue) ScheduleExpireCheck(nextExpireDelay);
         }
 
-        private float GetRemainingActiveTime(int category, int currentTime)
+        private float GetRemainingActiveTime(int category, double currentTime)
         {
             int type = GetActiveEntryType(category);
             float remainingTime = float.MaxValue;
@@ -217,14 +217,14 @@ namespace Sylan.GMMenu
             float expireAfterSent = _messageSyncManager.GetTypeExpireAfterSent(type);
             if (expireAfterSent > 0f)
             {
-                float sentAge = (currentTime - GetActiveEntrySentTime(category)) / 1000f;
+                float sentAge = (float)Networking.CalculateServerDeltaTime(currentTime, GetActiveEntrySentTime(category));
                 remainingTime = Mathf.Min(remainingTime, expireAfterSent - sentAge);
             }
 
             float expireAfterRead = _messageSyncManager.GetTypeExpireAfterRead(type);
             if (expireAfterRead > 0f && IsActiveEntryRead(category))
             {
-                float readAge = (currentTime - _readTimes[category]) / 1000f;
+                float readAge = (float)Networking.CalculateServerDeltaTime(currentTime, _readTimes[category]);
                 remainingTime = Mathf.Min(remainingTime, expireAfterRead - readAge);
             }
             return remainingTime;
