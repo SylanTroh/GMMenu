@@ -16,6 +16,9 @@ namespace Sylan.GMMenu
         private GMMenuToggle gmMenuToggle;
         public GMMenuToggle GMMenuToggle { get { return gmMenuToggle; } }
         [SerializeField]
+        private MenuTabManager menuTabManager;
+        public MenuTabManager MenuTabManager { get { return menuTabManager; } }
+        [SerializeField]
         private MessageSyncManager messageSyncManager;
         public MessageSyncManager MessageSyncManager { get { return messageSyncManager; } }
         [SerializeField]

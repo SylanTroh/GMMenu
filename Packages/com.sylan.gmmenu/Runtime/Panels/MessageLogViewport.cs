@@ -20,7 +20,7 @@ namespace Sylan.GMMenu
         {
             _menuToggle = gmMenu.GMMenuToggle;
 
-            _menuToggle.AddListener(this);
+            gmMenu.MenuTabManager.AddListener(this);
             gmMenu.MessageLog.AddListener(this);
         }
 
@@ -38,16 +38,17 @@ namespace Sylan.GMMenu
         }
 
         private bool IsContentVisible() => logText.gameObject.activeSelf;
+        private bool IsVisible() => IsContentVisible() && _menuToggle.MenuState() && gmMenu.MenuTabManager.IsOpen(this);
 
         // Events
-        public void OnMenuToggleOn()
+        public void OnMenuTabUpdate()
         {
-            if (IsContentVisible()) DrawLogs();
+            if (IsVisible()) DrawLogs();
         }
 
         public void OnLogUpdate()
         {
-            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            if (!IsVisible()) return;
             if (_needsUpdate) return;
             _needsUpdate = true;
             SendCustomEventDelayedFrames(nameof(_DrawLogs), 1);
@@ -56,7 +57,7 @@ namespace Sylan.GMMenu
         public void _DrawLogs()
         {
             _needsUpdate = false;
-            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            if (!IsVisible()) return;
             DrawLogs();
         }
 

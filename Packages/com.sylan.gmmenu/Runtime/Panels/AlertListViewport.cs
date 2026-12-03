@@ -27,7 +27,7 @@ namespace Sylan.GMMenu
             _menuToggle = gmMenu.GMMenuToggle;
             _messageSyncManager = gmMenu.MessageSyncManager;
 
-            _menuToggle.AddListener(this);
+            gmMenu.MenuTabManager.AddListener(this);
             _messageSyncManager.AddListener(this);
         }
 
@@ -38,18 +38,19 @@ namespace Sylan.GMMenu
         }
 
         private bool IsContentVisible() => alertListContent.gameObject.activeSelf;
+        private bool IsVisible() => IsContentVisible() && _menuToggle.MenuState() && gmMenu.MenuTabManager.IsOpen(this);
 
         // Events
-        public void OnMenuToggleOn()
+        public void OnMenuTabUpdate()
         {
-            if (IsContentVisible()) UpdateViewport();
+            if (IsVisible()) UpdateViewport();
         }
         public void OnNewMessage() => ScheduleViewportUpdate();
         public void OnMessageUpdate() => ScheduleViewportUpdate();
 
         private void ScheduleViewportUpdate()
         {
-            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            if (!IsVisible()) return;
             if (_needsUpdate) return;
             _needsUpdate = true;
             SendCustomEventDelayedFrames(nameof(_UpdateViewport), 1);
@@ -58,7 +59,7 @@ namespace Sylan.GMMenu
         public void _UpdateViewport()
         {
             _needsUpdate = false;
-            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            if (!IsVisible()) return;
             UpdateViewport();
         }
 
@@ -87,7 +88,7 @@ namespace Sylan.GMMenu
         public void _UpdateTimeSinceSent()
         {
             _isTimeUpdateScheduled = false;
-            if (!IsContentVisible() || !_menuToggle.MenuState()) return;
+            if (!IsVisible()) return;
             foreach (MessagePanel panel in _panels)
             {
                 if (panel.gameObject.activeSelf) panel.UpdateTimeSinceSent();
