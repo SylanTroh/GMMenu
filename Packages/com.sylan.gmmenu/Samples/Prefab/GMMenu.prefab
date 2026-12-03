@@ -56,7 +56,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 9203087574501437297}
   category: player-request
-  categoryCapacity: 1
+  isToggleMessage: 0
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -929,7 +929,7 @@ Camera:
     width: 0.11111111
     height: 0.11111111
   near clip plane: 0.01
-  far clip plane: 40
+  far clip plane: 200
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -1341,7 +1341,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.01
-  far clip plane: 40
+  far clip plane: 500
   field of view: 75
   orthographic: 0
   orthographic size: 5
@@ -2336,6 +2336,7 @@ MonoBehaviour:
   _udonSharpBackingUdonBehaviour: {fileID: 3576604228525237613}
   gmMenuToggle: {fileID: 1352804964922214435}
   messageSyncManager: {fileID: 1352804966108803547}
+  messageLog: {fileID: 0}
   voiceModeManager: {fileID: 3576604229320192149}
   teleporter: {fileID: 1352804965327567414}
   playerPermissions: {fileID: 1352804964764048447}
@@ -3033,7 +3034,8 @@ MonoBehaviour:
   backgroundImage: {fileID: 1352804964502774473}
   alertMessage: {fileID: 1352804965980505734}
   timePassed: {fileID: 1352804965721644218}
-  backgroundColor: {fileID: 1352804964502774473}
+  markReadButton: {fileID: 1352804964605307033}
+  undoReadButton: {fileID: 1352804964723238487}
 --- !u!114 &1352804964502774470
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11809,6 +11811,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 1352804965982110771}
   gmMenu: {fileID: 3576604228525237608}
+  watchUpdateInterval: 0.1
   watchCameraPanel: {fileID: 1352804965494925905}
   thumbnailTexture: {fileID: 8400000, guid: 8b6af3aecc0c9fe4da2e43735e10e67c, type: 2}
   watchTexture: {fileID: 8400000, guid: 0dca3815ed18e3e4180598d4d38f9a07, type: 2}
@@ -12491,7 +12494,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7423534534259342908}
   category: player-request
-  categoryCapacity: 1
+  isToggleMessage: 0
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -21339,7 +21342,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 7395593940163674622}
   category: player-request
-  categoryCapacity: 1
+  isToggleMessage: 0
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -21775,7 +21778,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 461202532326685068}
   category: player-request
-  categoryCapacity: 1
+  isToggleMessage: 0
   priority: 1
   expireAfterRead: 300
   expireAfterSent: 0
@@ -22660,7 +22663,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 28181236008308739}
   category: player-request
-  categoryCapacity: 1
+  isToggleMessage: 0
   priority: 0
   expireAfterRead: 300
   expireAfterSent: 0
@@ -22940,7 +22943,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 3775356803815999468}
   category: player-request
-  categoryCapacity: 1
+  isToggleMessage: 0
   priority: 1
   expireAfterRead: 0
   expireAfterSent: 0
