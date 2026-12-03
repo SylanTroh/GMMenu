@@ -9,15 +9,10 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     public class MessageData : GMMenuPart
     {
-        const float TIME_NULL = -1.0f;
-
         public const int MESSAGE_NULL = -1;
 
         private MessageSyncManager _messageSyncManager;
         private MessageLog _messageLog;
-
-        [UdonSynced, FieldChangeCallback(nameof(message))]
-        private int _message = MESSAGE_NULL;
 
         // The total number of messages stored per-player is ENTRY_RING_BUFFER + GetCategoryCount()
         private const int ENTRY_RING_BUFFER = 8;
@@ -35,12 +30,6 @@ namespace Sylan.GMMenu
         private int _lastSeenId;
 
         private float _nextExpireCheckTime = -1f;
-
-        public float timeReceived = TIME_NULL;
-        public float timeRead = TIME_NULL;
-
-        public bool isReadLocal = true;
-        public bool isReadRemote = true;
 
         void Start()
         {
@@ -273,117 +262,6 @@ namespace Sylan.GMMenu
             Utils.ArrayUtils.RemoveAt(ref _entryTypes, index);
             Utils.ArrayUtils.RemoveAt(ref _entryIds, index);
             Utils.ArrayUtils.RemoveAt(ref _entrySentTimes, index);
-        }
-
-        public int message
-        {
-            set
-            {
-                Debug.Log("Set Message: " + value);
-                _message = value;
-                RequestSerialization();
-                isReadLocal = false;
-                isReadRemote = false;
-                timeReceived = TIME_NULL;
-                if (value == MESSAGE_NULL)
-                {
-                    timeRead = TIME_NULL;
-                    _messageSyncManager.SendMessageUpdateEvent();
-                    return;
-                }
-                timeReceived = Time.time;
-                SendOnNewMessageEvent();
-            }
-            get => _message;
-        }
-        internal MessageType GetMessageType()
-        {
-            if (message == MESSAGE_NULL) return null;
-            return _messageSyncManager.GetMessageType(_message);
-        }
-        internal bool IsNull() => _message == MESSAGE_NULL;
-
-        public bool IsRead()
-        {
-            return isReadLocal || isReadRemote;
-        }
-        public void SyncReadStatus(bool isRead)
-        {
-            isReadLocal = isRead;
-            if (isReadRemote)
-            {
-                _messageSyncManager.SendMessageUpdateEvent();
-                return;
-            }
-            if (isRead)
-            {
-                SendOnReadRemoteEvent();
-                SetReadTime();
-                _messageSyncManager.SendMessageUpdateEvent();
-                SendOnMessageStaleEvent();
-                return;
-            }
-            SendOnUndoReadRemoteEvent();
-            ResetReadTime();
-        }
-        void SetReadTime()
-        {
-            if(timeRead == TIME_NULL) timeRead = Time.time;
-        }
-        void ResetReadTime()
-        {
-            timeRead = TIME_NULL;
-        }
-        //Events
-        public void SendOnNewMessageEvent()
-        {
-            Debug.Log("[GMMenu]: OnNewMessage");
-            _messageSyncManager.OnNewMessage(this);
-        }
-        public void SendOnReadRemoteEvent()
-        {
-            SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.All, nameof(OnReadRemote));
-        }
-        public void OnReadRemote()
-        {
-            if (!isReadLocal) isReadRemote = true;
-            _messageSyncManager.SendMessageUpdateEvent();
-            SetReadTime();
-            SendOnMessageStaleEvent();
-        }
-        public void SendOnUndoReadRemoteEvent()
-        {
-            SendCustomNetworkEvent(VRC.Udon.Common.Interfaces.NetworkEventTarget.All, nameof(OnUndoReadRemote));
-        }
-        public void OnUndoReadRemote()
-        {
-            isReadRemote = false;
-            if (isReadLocal) SendOnReadRemoteEvent();
-            _messageSyncManager.SendMessageUpdateEvent();
-        }
-        public void SendOnMessageStaleEvent()
-        {
-            if (!Networking.IsOwner(gameObject)) return;
-            if (IsNull()) return;
-            var staleTime = GetMessageType().ExpireAfterRead;
-            if (staleTime <= 0f) return;
-            //Add one to avoid floating point precision messing with comparison
-            SendCustomEventDelayedSeconds(nameof(OnMessageStale), staleTime + 1.0f);
-        }
-        public void OnMessageStale()
-        {
-            if (!Networking.IsOwner(gameObject)) return;
-            if (IsNull()) return;
-            if (!IsRead()) return;
-            var staleTime = GetMessageType().ExpireAfterRead;
-            if (staleTime <= 0f) return;
-            var timePassed = Time.time - timeRead;
-            if (timePassed <= staleTime)
-            {
-                SendCustomEventDelayedSeconds(nameof(OnMessageStale), staleTime - timePassed + 1.0f);
-                return;
-            }
-            message = MESSAGE_NULL;
         }
     }
 }

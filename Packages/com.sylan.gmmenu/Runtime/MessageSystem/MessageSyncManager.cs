@@ -11,7 +11,6 @@ namespace Sylan.GMMenu
     public class MessageSyncManager : GMMenuPart
     {
         [SerializeField] private Transform messageTypesRoot;
-        private MessageType[] _messageTypes;
         private MessageData _localMessageData = null;
         private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
         private MessageData[] _messageData = new MessageData[0];
@@ -42,8 +41,8 @@ namespace Sylan.GMMenu
 
         private void RegisterMessageTypes()
         {
-            _messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
-            foreach (MessageType type in _messageTypes)
+            MessageType[] messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
+            foreach (MessageType type in messageTypes)
             {
                 type.SetTypeIndex(RegisterMessageType(
                     type.Category,
@@ -149,15 +148,6 @@ namespace Sylan.GMMenu
         [Obsolete("Use GetLocalMessageData() instead")]
         public MessageData GetLocalMessage() => GetLocalMessageData();
 
-        internal MessageType GetMessageType(int index)
-        {
-            if (index < 0 || index >= _messageTypes.Length)
-            {
-                Debug.LogError($"[MessageSyncManager] Tried to get invalid message index {index}.");
-                return null;
-            }
-            return _messageTypes[index];
-        }
         public void SendLocalMessage(int type)
         {
             if (_localMessageData == null) return;
@@ -228,10 +218,6 @@ namespace Sylan.GMMenu
         }
 
         //Events
-        public void OnNewMessage(MessageData m)
-        {
-            SendNewMessageEvent();
-        }
         public void SendNewMessageEvent()
         {
             SortMessages();
