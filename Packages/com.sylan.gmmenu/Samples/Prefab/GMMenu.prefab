@@ -12295,7 +12295,7 @@ MonoBehaviour:
     SerializationNodes: []
   _udonSharpBackingUdonBehaviour: {fileID: 1352804966108803546}
   gmMenu: {fileID: 3576604228525237608}
-  messageTypesRoot: {fileID: 0}
+  messageTypesRoot: {fileID: 6540462610160299012}
 --- !u!114 &1352804966108803546
 MonoBehaviour:
   m_ObjectHideFlags: 0
