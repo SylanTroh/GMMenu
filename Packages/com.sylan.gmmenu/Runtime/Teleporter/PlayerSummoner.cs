@@ -1,83 +1,43 @@
-﻿using System.Threading;
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
+using VRC.SDK3.UdonNetworkCalling;
 using VRC.SDKBase;
-using VRC.Udon;
 
 namespace Sylan.GMMenu
 {
-    [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
+    [UdonBehaviourSyncMode(BehaviourSyncMode.NoVariableSync)]
     public class PlayerSummoner : GMMenuPart
     {
-        Teleporter teleporter;
+        private Teleporter _teleporter;
+        private int _summonerId;
 
-        const int OWNER_NULL = -1;
-        const int REQUESTER_NULL = -1;
-
-        [FieldChangeCallback(nameof(owner))]
-        VRCPlayerApi _owner;
-        [UdonSynced]
-        int _ownerID = OWNER_NULL;
-
-        [UdonSynced, FieldChangeCallback(nameof(requester))]
-        int _requester = OWNER_NULL;
         void Start()
         {
-            teleporter = gmMenu.Teleporter;
-        }
-        public VRCPlayerApi owner
-        {
-            set
-            {
-                Networking.SetOwner(Networking.LocalPlayer, gameObject);
-                _owner = value;
-                if (!Utilities.IsValid(value))
-                {
-                    _ownerID = OWNER_NULL;
-                    _requester = REQUESTER_NULL;
-
-                    RequestSerialization();
-                    return;
-                }
-                var id = VRCPlayerApi.GetPlayerId(value);
-                if (id != _ownerID) requester = REQUESTER_NULL;
-                _ownerID = id;
-                RequestSerialization();
-            }
-            get => _owner;
-        }
-        public int requester
-        {
-            set
-            {
-                _requester = value;
-                RequestSerialization();
-            }
-            get => _requester;
+            _teleporter = gmMenu.Teleporter;
+            _teleporter.RegisterPlayerSummoner(Networking.GetOwner(gameObject),this);
         }
 
-        public override void OnDeserialization()
+        [NetworkCallable]
+        public void SummonPlayer()
         {
-            if (_ownerID == OWNER_NULL)
-            {
-                _owner = null;
-                return;
-            }
-            _owner = VRCPlayerApi.GetPlayerById(_ownerID);
+            VRCPlayerApi summoner = NetworkCalling.CallingPlayer;
+            if(!Utilities.IsValid(summoner)) return;
 
-            if (_owner != Networking.LocalPlayer) return;
+            // Todo: If we ever sync permissions, we can add an optional permission check here
 
-            var teleportTarget = VRCPlayerApi.GetPlayerById(requester);
+            _summonerId = summoner.playerId;
+            _teleporter.SummonWarning(true);
+            SendCustomEventDelayedSeconds(nameof(_TeleportEvent), 3f);
+        }
+
+        public void _TeleportEvent()
+        {
+            // Turn off first in case something fails
+            _teleporter.SummonWarning(false);
+
+            var teleportTarget = VRCPlayerApi.GetPlayerById(_summonerId);
             if (!Utilities.IsValid(teleportTarget)) return;
-            teleporter.SummonWarning(true);
-            SendCustomEventDelayedSeconds(nameof(TeleportEvent), 3);
-        }
-        public void TeleportEvent()
-        {
-            var teleportTarget = VRCPlayerApi.GetPlayerById(requester);
-            if (!Utilities.IsValid(teleportTarget)) return;
-            teleporter.TeleportToPlayer(teleportTarget);
-            teleporter.SummonWarning(false);
+            _teleporter.TeleportToPlayer(teleportTarget);
         }
     }
 }

@@ -73,7 +73,7 @@ namespace Sylan.GMMenu
         void UpdateHUDLocal()
         {
             DisableHUD();
-            var message = messageSyncManager.GetLocalMessage();
+            var message = messageSyncManager.GetLocalMessageData();
             if (!Utilities.IsValid(message)) return;
             if (message.IsRead()) return;
             switch (message.message)

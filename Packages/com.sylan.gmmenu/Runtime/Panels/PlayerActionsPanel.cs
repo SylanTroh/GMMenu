@@ -74,13 +74,13 @@ namespace Sylan.GMMenu
                 status.text = "";
                 return;
             }
-            if (!messageSyncManager.GetLocalMessage().IsRead())
+            if (!messageSyncManager.GetLocalMessageData().IsRead())
             {
                 status.text = PrintStatus(messageSyncManager.GetLocalMessageValue());
                 status.text += "Waiting for GM";
                 return;
             }
-            if(Time.time-messageSyncManager.GetLocalMessage().timeRead < 60.0f)
+            if(Time.time-messageSyncManager.GetLocalMessageData().timeRead < 60.0f)
             {
                 status.text = "GM Present";
                 return;

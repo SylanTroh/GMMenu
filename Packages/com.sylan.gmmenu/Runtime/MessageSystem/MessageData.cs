@@ -8,7 +8,6 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
     public class MessageData : GMMenuPart
     {
-        const int OWNER_NULL = -1;
         const float TIME_NULL = -1.0f;
         const float TIME_UNTIL_STALE = 5*60.0f;
 
@@ -20,15 +19,10 @@ namespace Sylan.GMMenu
         public const int MESSAGE_SILENT = 4;
         public const int MESSAGE_GMRADIO = 5;
 
-        MessageSyncManager messageSyncManager;
-        [UdonSynced] 
-        int _ownerID = OWNER_NULL;
+        private MessageSyncManager _messageSyncManager;
 
-        [FieldChangeCallback(nameof(owner))] 
-        VRCPlayerApi _owner;
-
-        [SerializeField, UdonSynced, FieldChangeCallback(nameof(message))] 
-        int _message = MESSAGE_NULL;
+        [SerializeField, UdonSynced, FieldChangeCallback(nameof(message))]
+        private int _message = MESSAGE_NULL;
 
         public float timeReceived = TIME_NULL;
         public float timeRead = TIME_NULL;
@@ -38,31 +32,12 @@ namespace Sylan.GMMenu
 
         void Start()
         {
-            messageSyncManager = gmMenu.MessageSyncManager;
+            _messageSyncManager = gmMenu.MessageSyncManager;
+            _messageSyncManager.RegisterMessageData(Networking.GetOwner(gameObject), this);
         }
-        public VRCPlayerApi owner
-        {
-            set
-            {
-                Debug.Log("Set Message Ownership");
-                Networking.SetOwner(Networking.LocalPlayer, gameObject);
-                _owner = value;
-                if (!Utilities.IsValid(value))
-                {
-                    _ownerID = OWNER_NULL;
-                    message = MESSAGE_NULL;
-                    timeReceived = TIME_NULL;
 
-                    RequestSerialization();
-                    return;
-                }
-                var id = VRCPlayerApi.GetPlayerId(value);
-                if (id != _ownerID) message = MESSAGE_NULL;
-                _ownerID = id;
-                RequestSerialization();
-            }
-            get => _owner;
-        }
+        public VRCPlayerApi Owner() => Networking.GetOwner(gameObject);
+
         public int message
         {
             set
@@ -76,7 +51,7 @@ namespace Sylan.GMMenu
                 if (value == MESSAGE_NULL)
                 {
                     timeRead = TIME_NULL;
-                    messageSyncManager.SendMessageUpdateEvent();
+                    _messageSyncManager.SendMessageUpdateEvent();
                     return;
                 }
                 timeReceived = Time.time;
@@ -91,15 +66,15 @@ namespace Sylan.GMMenu
                 case MESSAGE_EMPTY:
                     return "";
                 case MESSAGE_URGENT:
-                    return owner.displayName + " requires urgent assistance.";
+                    return Owner().displayName + " requires urgent assistance.";
                 case MESSAGE_ROLL:
-                    return owner.displayName + " needs a roll.";
+                    return Owner().displayName + " needs a roll.";
                 case MESSAGE_QUESTION:
-                    return owner.displayName + " has a question.";
+                    return Owner().displayName + " has a question.";
                 case MESSAGE_SILENT:
-                    return "Join " + owner.displayName + " silently.";
+                    return "Join " + Owner().displayName + " silently.";
                 case MESSAGE_GMRADIO:
-                    return owner.displayName + " requests GM Radio.";
+                    return Owner().displayName + " requests GM Radio.";
 
                 default:
                     return "Invalid Messge.";
@@ -114,14 +89,14 @@ namespace Sylan.GMMenu
             isReadLocal = isRead;
             if (isReadRemote)
             {
-                messageSyncManager.SendMessageUpdateEvent();
+                _messageSyncManager.SendMessageUpdateEvent();
                 return;
             }
             if (isRead)
             {
                 SendOnReadRemoteEvent();
                 SetReadTime();
-                messageSyncManager.SendMessageUpdateEvent();
+                _messageSyncManager.SendMessageUpdateEvent();
                 SendOnMessageStaleEvent();
                 return;
             }
@@ -137,20 +112,10 @@ namespace Sylan.GMMenu
             timeRead = TIME_NULL;
         }
         //Events
-        public override void OnDeserialization()
-        {
-            //Set _owner from synced _ownerID
-            if (_ownerID == OWNER_NULL)
-            {
-                _owner = null;
-                return;
-            }
-            _owner = VRCPlayerApi.GetPlayerById(_ownerID);
-        }
         public void SendOnNewMessageEvent()
         {
             Debug.Log("[GMMenu]: OnNewMessage");
-            messageSyncManager.OnNewMessage(this);
+            _messageSyncManager.OnNewMessage(this);
         }
         public void SendOnReadRemoteEvent()
         {
@@ -159,7 +124,7 @@ namespace Sylan.GMMenu
         public void OnReadRemote()
         {
             if (!isReadLocal) isReadRemote = true;
-            messageSyncManager.SendMessageUpdateEvent();
+            _messageSyncManager.SendMessageUpdateEvent();
             SetReadTime();
             SendOnMessageStaleEvent();
         }
@@ -171,7 +136,7 @@ namespace Sylan.GMMenu
         {
             isReadRemote = false;
             if (isReadLocal) SendOnReadRemoteEvent();
-            messageSyncManager.SendMessageUpdateEvent();
+            _messageSyncManager.SendMessageUpdateEvent();
         }
         public void SendOnMessageStaleEvent()
         {
@@ -189,7 +154,7 @@ namespace Sylan.GMMenu
                 return;
             }
             message = MESSAGE_NULL;
-            messageSyncManager.SendMessageUpdateEvent();
+            _messageSyncManager.SendMessageUpdateEvent();
         }
     }
 }

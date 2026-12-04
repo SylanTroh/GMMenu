@@ -70,7 +70,7 @@ namespace Sylan.GMMenu
             foreach (MessageData message in messages)
             {
                 if (!Utilities.IsValid(message)) continue;
-                if (!Utilities.IsValid(message.owner)) continue;
+                if (!Utilities.IsValid(message.Owner())) continue;
                 //if (message.owner.isLocal) continue;
                 if (message.message == MessageData.MESSAGE_NULL) continue;
                 if (messageNum >= panels.Length) InstansiateMessagePanel();
