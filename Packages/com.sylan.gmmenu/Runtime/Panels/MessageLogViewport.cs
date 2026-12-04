@@ -11,23 +11,29 @@ namespace Sylan.GMMenu
     public class MessageLogViewport : GMMenuPart
     {
         [SerializeField] private RectTransform logContent;
-        [SerializeField] private TextMeshProUGUI rowTemplate;
+        [SerializeField] private RectTransform rowTemplate;
+        [SerializeField] private Color evenRowColor = new Color(0.6f, 0.298f, 0.549f, 0.5f);
+        [SerializeField] private Color oddRowColor = new Color(0.5f, 0.248f, 0.458f, 0.5f);
 
         private GMMenuToggle _menuToggle;
         private ScrollRect _scrollRect;
         private RectTransform _viewport;
         private TextMeshProUGUI[] _rowTexts = new TextMeshProUGUI[0];
         private RectTransform[] _rowTransforms = new RectTransform[0];
+        private Image[] _rowImages = new Image[0];
         private float _rowHeight;
         private int _firstDrawnIndex = -1;
         private bool _needsUpdate;
+
+        private int _currentLogCount;
+        private int _stripeParity;
 
         private void Start()
         {
             _menuToggle = gmMenu.GMMenuToggle;
             _scrollRect = GetComponent<ScrollRect>();
             _viewport = (RectTransform)transform;
-            _rowHeight = ((RectTransform)rowTemplate.transform).rect.height;
+            _rowHeight = rowTemplate.rect.height;
 
             gmMenu.MenuTabManager.AddListener(this);
             gmMenu.MessageLog.AddListener(this);
@@ -83,7 +89,13 @@ namespace Sylan.GMMenu
             float scrollOffset = logContent.anchoredPosition.y;
             bool isAtBottom = scrollToBottom || scrollOffset + viewportHeight >= logContent.sizeDelta.y - _rowHeight * 0.5f;
 
-            float contentHeight = gmMenu.MessageLog.GetLogCount() * _rowHeight;
+            int count = gmMenu.MessageLog.GetLogCount();
+
+            // Make the stripe pattern stable both at the bottom and when scrolled up
+            if(isAtBottom) _stripeParity ^= (count - _currentLogCount) & 1;
+            _currentLogCount = count;
+
+            float contentHeight = count * _rowHeight;
             logContent.sizeDelta = new Vector2(logContent.sizeDelta.x, contentHeight);
             if (isAtBottom)
             {
@@ -116,6 +128,7 @@ namespace Sylan.GMMenu
                     continue;
                 }
                 _rowTransforms[row].anchoredPosition = new Vector2(0f, -index * _rowHeight);
+                _rowImages[row].color = ((index ^ _stripeParity) & 1) == 0 ? evenRowColor : oddRowColor;
                 _rowTexts[row].text = FormatLogEntry(messageLog, index, currentServerTime, currentLocalTime);
                 _rowTexts[row].gameObject.SetActive(true);
             }
@@ -135,8 +148,9 @@ namespace Sylan.GMMenu
         private void InstantiateRow()
         {
             GameObject row = Instantiate(rowTemplate.gameObject, logContent);
-            Utils.ArrayUtils.Append(ref _rowTexts, row.GetComponent<TextMeshProUGUI>());
+            Utils.ArrayUtils.Append(ref _rowTexts, row.GetComponentInChildren<TextMeshProUGUI>(true));
             Utils.ArrayUtils.Append(ref _rowTransforms, (RectTransform)row.transform);
+            Utils.ArrayUtils.Append(ref _rowImages, row.GetComponent<Image>());
         }
     }
 }

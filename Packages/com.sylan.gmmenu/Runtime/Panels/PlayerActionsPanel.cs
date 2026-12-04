@@ -8,15 +8,14 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class PlayerActionsPanel : GMMenuPart
     {
-        private MessageSyncManager _messageSyncManager;
         [SerializeField] private Text status;
-        [SerializeField] private string statusCategory = "player-request";
+        [SerializeField] private string statusCategory = "PlayerRequest";
         private int _category;
         private float _nextStatusRefreshTime = -1f;
         void Start()
         {
-            _messageSyncManager = gmMenu.MessageSyncManager;
-            if (!_messageSyncManager.TryGetCategoryIndex(statusCategory, out _category))
+            statusCategory = "PlayerRequest";
+            if (!gmMenu.MessageSyncManager.TryGetCategoryIndex(statusCategory, out _category))
             {
                 Debug.LogError($"[PlayerActionsPanel] No message category named {statusCategory}.");
                 return;
@@ -26,7 +25,7 @@ namespace Sylan.GMMenu
         }
         public void EnableNewMessageListener()
         {
-            _messageSyncManager.AddListener(this);
+            gmMenu.MessageSyncManager.AddListener(this);
         }
 
         public void OnNewMessage() => SetStatus();
@@ -39,16 +38,16 @@ namespace Sylan.GMMenu
 
         private string BuildStatusText()
         {
-            MessageData message = _messageSyncManager.GetLocalMessageData();
+            MessageData message = gmMenu.MessageSyncManager.GetLocalMessageData();
             if (message == null) return "";
             int type = message.GetActiveEntryType(_category);
             if (type == MessageData.MESSAGE_NULL) return "";
-            string statusText = _messageSyncManager.GetTypeStatusText(type);
+            string statusText = gmMenu.MessageSyncManager.GetTypeStatusText(type);
             if (string.IsNullOrEmpty(statusText)) return "";
             if (!message.IsActiveEntryRead(_category)) return statusText + " Waiting for GM";
 
             float readAge = (float)Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), message.GetActiveEntryReadTime(_category));
-            float remainingTime = _messageSyncManager.GetTypeStatusExpireAfterRead(type) - readAge;
+            float remainingTime = gmMenu.MessageSyncManager.GetTypeStatusExpireAfterRead(type) - readAge;
             if (remainingTime <= 0f) return "";
             ScheduleStatusRefresh(remainingTime);
             return statusText + " GM Present";

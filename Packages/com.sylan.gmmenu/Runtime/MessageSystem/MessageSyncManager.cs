@@ -42,8 +42,10 @@ namespace Sylan.GMMenu
         private void RegisterMessageTypes()
         {
             MessageType[] messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
+            Debug.Log($"Registering message types: {messageTypes.Length}");
             foreach (MessageType type in messageTypes)
             {
+                Debug.Log($"[MessageSyncManager] {type.name}: '{type.Category} '{type.MessageText}'");
                 type.SetTypeIndex(RegisterMessageType(
                     type.Category,
                     type.IsToggleMessage,
