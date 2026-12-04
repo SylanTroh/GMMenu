@@ -27,7 +27,13 @@ Features Include:
     3. The presence of the audio manager automatically enables features depending on it
 
 # Update Log
-
+## Version 1.8.0-beta
+- The GMMenu is going to be in a state of flux for a little bit as I prepare for a big 2.0 rework. The individual patches should each work, but I expect many breaking changes to the API, so I will mark releases as "beta" until things have settled down a bit and I can write proper migration instructions.
+- Moved the messaging system to work using PlayerObjects.
+- Added a log to display message history.
+- Now allows configuring multiple types of messages so that players can have multiple active messages at a time.
+- Added an API for scripts to send and receive message events through the GMMenu. This is useful if you would like to notify GMs when a script is triggered.
+  
 ## Version 1.7.1
 - Make whisper, yell and broadcast HUD icons render on top of avatars and world geometry, just like the rest of the HUD
 
