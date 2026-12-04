@@ -1,6 +1,7 @@
 ﻿using UdonSharp;
 using UnityEngine;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
 using VRC.SDKBase;
 
 namespace Sylan.GMMenu
@@ -17,6 +18,7 @@ namespace Sylan.GMMenu
 
         private MessageSyncManager _messageSyncManager;
         private GMMenuToggle _menuToggle;
+        private ScrollRect _scrollRect;
 
         private MessagePanel[] _panels = new MessagePanel[0];
         private bool _needsUpdate;
@@ -26,6 +28,7 @@ namespace Sylan.GMMenu
         {
             _menuToggle = gmMenu.GMMenuToggle;
             _messageSyncManager = gmMenu.MessageSyncManager;
+            _scrollRect = GetComponent<ScrollRect>();
 
             gmMenu.MenuTabManager.AddListener(this);
             _messageSyncManager.AddListener(this);
@@ -34,7 +37,10 @@ namespace Sylan.GMMenu
         internal void ToggleViewportContent(bool isVisible)
         {
             alertListContent.gameObject.SetActive(isVisible);
-            if (isVisible) UpdateViewport();
+            _scrollRect.verticalScrollbar.gameObject.SetActive(isVisible);
+            if (!isVisible) return;
+            _scrollRect.verticalNormalizedPosition = 1f;
+            UpdateViewport();
         }
 
         private bool IsContentVisible() => alertListContent.gameObject.activeSelf;

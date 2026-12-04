@@ -2,6 +2,7 @@
 using TMPro;
 using UdonSharp;
 using UnityEngine;
+using UnityEngine.UI;
 using VRC.SDKBase;
 
 namespace Sylan.GMMenu
@@ -9,16 +10,24 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MessageLogViewport : GMMenuPart
     {
-        private const int MAX_LINE_COUNT = 50;
-
-        [SerializeField] private TextMeshProUGUI logText;
+        [SerializeField] private RectTransform logContent;
+        [SerializeField] private TextMeshProUGUI rowTemplate;
 
         private GMMenuToggle _menuToggle;
+        private ScrollRect _scrollRect;
+        private RectTransform _viewport;
+        private TextMeshProUGUI[] _rowTexts = new TextMeshProUGUI[0];
+        private RectTransform[] _rowTransforms = new RectTransform[0];
+        private float _rowHeight;
+        private int _firstDrawnIndex = -1;
         private bool _needsUpdate;
 
         private void Start()
         {
             _menuToggle = gmMenu.GMMenuToggle;
+            _scrollRect = GetComponent<ScrollRect>();
+            _viewport = (RectTransform)transform;
+            _rowHeight = ((RectTransform)rowTemplate.transform).rect.height;
 
             gmMenu.MenuTabManager.AddListener(this);
             gmMenu.MessageLog.AddListener(this);
@@ -33,17 +42,18 @@ namespace Sylan.GMMenu
 
         internal void ToggleViewportContent(bool isVisible)
         {
-            logText.gameObject.SetActive(isVisible);
-            if (isVisible) DrawLogs();
+            logContent.gameObject.SetActive(isVisible);
+            _scrollRect.verticalScrollbar.gameObject.SetActive(isVisible);
+            if (isVisible) DrawLogs(true);
         }
 
-        private bool IsContentVisible() => logText.gameObject.activeSelf;
+        private bool IsContentVisible() => logContent.gameObject.activeSelf;
         private bool IsVisible() => IsContentVisible() && _menuToggle.MenuState() && gmMenu.MenuTabManager.IsOpen(this);
 
         // Events
         public void OnMenuTabUpdate()
         {
-            if (IsVisible()) DrawLogs();
+            if (IsVisible()) DrawLogs(true);
         }
 
         public void OnLogUpdate()
@@ -58,27 +68,75 @@ namespace Sylan.GMMenu
         {
             _needsUpdate = false;
             if (!IsVisible()) return;
-            DrawLogs();
+            DrawLogs(false);
         }
 
-        private void DrawLogs()
+        public void OnLogScroll()
+        {
+            if (!IsVisible()) return;
+            DrawVisibleRows();
+        }
+
+        private void DrawLogs(bool scrollToBottom)
+        {
+            float viewportHeight = _viewport.rect.height;
+            float scrollOffset = logContent.anchoredPosition.y;
+            bool isAtBottom = scrollToBottom || scrollOffset + viewportHeight >= logContent.sizeDelta.y - _rowHeight * 0.5f;
+
+            float contentHeight = gmMenu.MessageLog.GetLogCount() * _rowHeight;
+            logContent.sizeDelta = new Vector2(logContent.sizeDelta.x, contentHeight);
+            if (isAtBottom)
+            {
+                _scrollRect.StopMovement();
+                _scrollRect.verticalNormalizedPosition = 0f;
+            }
+
+            _firstDrawnIndex = -1;
+            DrawVisibleRows();
+        }
+
+        private void DrawVisibleRows()
         {
             MessageLog messageLog = gmMenu.MessageLog;
-            MessageSyncManager messageSyncManager = gmMenu.MessageSyncManager;
             int count = messageLog.GetLogCount();
-            int firstIndex = Mathf.Max(0, count - MAX_LINE_COUNT);
+            int firstIndex = Mathf.Clamp(Mathf.FloorToInt(logContent.anchoredPosition.y / _rowHeight), 0, count);
+            if (firstIndex == _firstDrawnIndex) return;
+            _firstDrawnIndex = firstIndex;
+
+            int rowCount = Mathf.CeilToInt(_viewport.rect.height / _rowHeight) + 1;
             double currentServerTime = Networking.GetServerTimeInSeconds();
             DateTime currentLocalTime = DateTime.Now;
-
-            string text = "";
-            for (int i = firstIndex; i < count; i++)
+            for (int row = 0; row < rowCount; row++)
             {
-                DateTime sentTime = currentLocalTime.AddSeconds(-Networking.CalculateServerDeltaTime(currentServerTime, messageLog.GetLogSentTime(i)));
-                string playerName = messageLog.GetPlayerName(messageLog.GetLogPlayerId(i));
-                if (i > firstIndex) text += "\n";
-                text += $"[{sentTime.ToString("HH:mm")}] {messageSyncManager.PrintMessage(messageLog.GetLogType(i), playerName)}";
+                if (row >= _rowTexts.Length) InstantiateRow();
+                int index = firstIndex + row;
+                if (index >= count)
+                {
+                    _rowTexts[row].gameObject.SetActive(false);
+                    continue;
+                }
+                _rowTransforms[row].anchoredPosition = new Vector2(0f, -index * _rowHeight);
+                _rowTexts[row].text = FormatLogEntry(messageLog, index, currentServerTime, currentLocalTime);
+                _rowTexts[row].gameObject.SetActive(true);
             }
-            logText.text = text;
+            for (int row = rowCount; row < _rowTexts.Length; row++)
+            {
+                _rowTexts[row].gameObject.SetActive(false);
+            }
+        }
+
+        private string FormatLogEntry(MessageLog messageLog, int index, double currentServerTime, DateTime currentLocalTime)
+        {
+            DateTime sentTime = currentLocalTime.AddSeconds(-Networking.CalculateServerDeltaTime(currentServerTime, messageLog.GetLogSentTime(index)));
+            string playerName = messageLog.GetPlayerName(messageLog.GetLogPlayerId(index));
+            return $"[{sentTime.ToString("HH:mm")}] {gmMenu.MessageSyncManager.PrintMessage(messageLog.GetLogType(index), playerName)}";
+        }
+
+        private void InstantiateRow()
+        {
+            GameObject row = Instantiate(rowTemplate.gameObject, logContent);
+            Utils.ArrayUtils.Append(ref _rowTexts, row.GetComponent<TextMeshProUGUI>());
+            Utils.ArrayUtils.Append(ref _rowTransforms, (RectTransform)row.transform);
         }
     }
 }
