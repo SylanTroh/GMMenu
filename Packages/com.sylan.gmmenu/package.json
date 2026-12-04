@@ -1,17 +1,19 @@
 {
   "name": "com.sylan.gmmenu",
   "displayName": "GMMenu",
-  "version": "1.8.0-beta",
+  "version": "1.8.0-beta.1",
   "unity": "2022.3",
   "description": "An UDON menu panel designed for VRChat roleplay.",
   "vrchatVersion": "2022.1.1",
   "url": "https://github.com/SylanTroh/GMMenu.git",
   "author": {
-    "email": "sylantroh@gmail.com",
+    "email": "sylan@sylantroh.com",
     "name": "Sylan Troh",
-    "url": "https://twitter.com/sylan_troh"
+    "url": "https://sylantroh.com"
   },
-  "vpmDependencies": {},
+  "vpmDependencies": {
+    "com.vrchat.worlds": ">=3.8.1"
+  },
   "samples": [
     {
       "displayName": "GMMenu Prefab",
