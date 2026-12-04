@@ -1,20 +1,13 @@
 ﻿using UdonSharp;
 using UnityEngine;
-using VRC.SDKBase;
 
 namespace Sylan.GMMenu
 {
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class MessageHUD : GMMenuPart
     {
-        MessageSyncManager messageSyncManager;
+        private MessageSyncManager _messageSyncManager;
         private PlayerPermissions permissions;
-
-        public GameObject hudSilent;
-        public GameObject hudRoll;
-        public GameObject hudQuestion;
-        public GameObject hudEmergency;
-        public GameObject hudGMRadio;
 
         public GameObject hudNewMessage;
         int numberOfBlinks = 0;
@@ -25,103 +18,56 @@ namespace Sylan.GMMenu
         void Start()
         {
             permissions = gmMenu.PlayerPermissions;
-            messageSyncManager = gmMenu.MessageSyncManager;
+            _messageSyncManager = gmMenu.MessageSyncManager;
 
-            messageSyncManager.AddListener(this);
+            _messageSyncManager.AddListener(this);
             permissions.AddListener(this);
         }
-        void UpdateHUDGM()
+        private void UpdateHUDGM() => ShowFirstUnreadIcon(false);
+        private void UpdateHUDLocal() => ShowFirstUnreadIcon(true);
+
+        private void ShowFirstUnreadIcon(bool isLocalOnly)
         {
             DisableHUD();
-            MessageData[] messages = messageSyncManager.GetMessages();
-            if (!Utilities.IsValid(messages)) return;
-            MessageData firstMessage = null;
-
-            foreach (MessageData message in messages)
+            MessageData localMessageData = _messageSyncManager.GetLocalMessageData();
+            int count = _messageSyncManager.GetMessageCount();
+            for (int i = 0; i < count; i++)
             {
-                if (message.IsRead()) continue;
-                firstMessage = message;
-                break;
-            }
-            if (!Utilities.IsValid(firstMessage)) return;
-            switch (firstMessage.message)
-            {
-                case MessageData.MESSAGE_URGENT:
-                    hudEmergency.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_QUESTION:
-                    hudQuestion.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_ROLL:
-                    hudRoll.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_SILENT:
-                    hudSilent.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_GMRADIO:
-                    hudGMRadio.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                default:
-                    return;
+                MessageData message = _messageSyncManager.GetMessageData(i);
+                if (isLocalOnly && message != localMessageData) continue;
+                int category = _messageSyncManager.GetMessageCategory(i);
+                if (message.IsActiveEntryRead(category)) continue;
+                if(ShowIcon(message.GetActiveEntryType(category))) return;
             }
         }
-        void UpdateHUDLocal()
+
+        private bool ShowIcon(int type)
         {
-            DisableHUD();
-            var message = messageSyncManager.GetLocalMessageData();
-            if (!Utilities.IsValid(message)) return;
-            if (message.IsRead()) return;
-            switch (message.message)
+            string iconKey = _messageSyncManager.GetTypeIconKey(type);
+            if (iconKey == "") return false;
+            Transform icon = messageIcons.Find(iconKey);
+            if (icon == null)
             {
-                case MessageData.MESSAGE_URGENT:
-                    hudEmergency.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_QUESTION:
-                    hudQuestion.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_ROLL:
-                    hudRoll.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_SILENT:
-                    hudSilent.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                case MessageData.MESSAGE_GMRADIO:
-                    hudGMRadio.SetActive(true);
-                    hud.SetActive(true);
-                    return;
-                default:
-                    return;
+                Debug.LogError($"[MessageHUD] No HUD icon named {iconKey} is configured.");
+                return false;
             }
+            hud.SetActive(true);
+            icon.gameObject.SetActive(true);
+            return true;
         }
         void UpdateHUD()
         {
             if(permissions.getPermissionLevel() == PlayerPermissions.PERMISSION_DEACTIVATED)
-            {
-                DisableHUD() ;
-                return;
-            }
-            if (permissions.getPermissionLevel() == PlayerPermissions.PERMISSION_GM)
-            {
+                DisableHUD();
+            else if (permissions.getPermissionLevel() == PlayerPermissions.PERMISSION_GM)
                 UpdateHUDGM();
-                return;
-            }
-            UpdateHUDLocal();
+            else
+                UpdateHUDLocal();
         }
         void DisableHUD()
         {
             foreach (Transform t in messageIcons)
-            {
                 t.gameObject.SetActive(false);
-            }
             hud.SetActive(false);
         }
         public void OnNewMessage()

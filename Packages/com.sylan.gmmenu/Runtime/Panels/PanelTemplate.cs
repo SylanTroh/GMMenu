@@ -3,83 +3,60 @@ using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
 using UnityEngine.UI;
-using System;
-using System.Threading;
 
 namespace Sylan.GMMenu
 {
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class PanelTemplate : GMMenuPart
     {
-        [FieldChangeCallback(nameof(player))]
-        protected VRCPlayerApi _player;
-        [NonSerialized] public Teleporter teleporter;
-        [NonSerialized] public MessageSyncManager messageSyncManager;
-        [FieldChangeCallback(nameof(watchCamera))]
-        protected WatchCamera _watchCamera;
-
-        public RawImage image;
-        protected int thumbnailID = 0;
-
+        [SerializeField] protected RawImage image;
         [SerializeField] protected Image backgroundImage;
-        protected Color activeColor = new Color(0.6f, 0.298f, 0.549f, 0.75f);
-        protected Color selectedColor = new Color(1.0f, 0.8f, 0.969f, 0.75f);
-        protected Color inactiveColor = new Color(0.6f, 0.298f, 0.549f, 0.4f);
-        protected bool isActive = true;
-        protected bool selected = false;
-        public VRCPlayerApi player
+
+        protected Color ActiveColor = new Color(0.6f, 0.298f, 0.549f, 0.75f);
+        protected Color SelectedColor = new Color(1.0f, 0.8f, 0.969f, 0.75f);
+        protected Color InactiveColor = new Color(0.6f, 0.298f, 0.549f, 0.4f);
+
+        protected VRCPlayerApi Player;
+        protected bool IsActive = true;
+        protected bool Selected = false;
+
+        protected void SetPlayer(VRCPlayerApi player)
         {
-            set
-            {
-                thumbnailID = watchCamera.GetThumbnailID(value);
-                _player = value;
-            }
-            get => _player;
+            Player = player;
+            name = player.playerId.ToString();
+            transform.localRotation = Quaternion.identity;
+            WatchCamera.SetThumbnailUV(image, gmMenu.WatchCamera.GetThumbnailID(player));
         }
-        public WatchCamera watchCamera
-        {
-            set
-            {
-                value.AddListener(this);
-                _watchCamera = value;
-            }
-            get => _watchCamera;
-        }
-        //Button Onclick funtions
+
+        //Button Onclick functions
         public void TeleportToPlayer()
         {
-            if (!Utilities.IsValid(player))
+            if (!Utilities.IsValid(Player))
             {
-                Debug.Log("[PlayerPanel]: Invalid Teleport Target");
+                Debug.LogWarning("[PanelTemplate] Invalid Teleport Target");
                 return;
             }
-            teleporter.TeleportToPlayer(player);
+            gmMenu.Teleporter.TeleportToPlayer(Player);
         }
-        public void UndoTeleport()
-        {
-            teleporter.UndoTeleport();
-        }
+        public void UndoTeleport() => gmMenu.Teleporter.UndoTeleport();
         public void WatchCameraEnable()
         {
-            if (!Utilities.IsValid(player))
+            if (!Utilities.IsValid(Player))
             {
-                Debug.Log("[MessagePanel]: Invalid Watch Target");
+                Debug.LogWarning("[PanelTemplate] Invalid Watch Target");
                 return;
             }
-            watchCamera.WatchPlayer(player);
+            gmMenu.WatchCamera.WatchPlayer(Player);
         }
-        public void OnUpdateThumbnailID()
+
+        protected void SetBorderColor()
         {
-            thumbnailID = watchCamera.GetThumbnailID(player);
-        }
-        public void SetBorderColor()
-        {
-            if(selected)
-                backgroundImage.color = selectedColor;
-            else if (!isActive)
-                backgroundImage.color = inactiveColor;
+            if (Selected)
+                backgroundImage.color = SelectedColor;
+            else if (!IsActive)
+                backgroundImage.color = InactiveColor;
             else
-                backgroundImage.color = activeColor;
+                backgroundImage.color = ActiveColor;
         }
     }
 }

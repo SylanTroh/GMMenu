@@ -5,51 +5,25 @@ namespace Sylan.GMMenu.Utils
 {
     public static class AvatarUtils
     {
-        public static float AvatarHeight(VRCPlayerApi player)
-        {
-            float avatarHeightFromBones = AvatarHeightFromBones(player);
-            float avatarEyeHeightAsMeters = player.GetAvatarEyeHeightAsMeters();
+        private const float CHEST_FRACTION = 0.75f;
 
-            if (avatarHeightFromBones > 0.1f)
-            {
-                //If the avatar is humanoid, eye height is correct
-                return avatarEyeHeightAsMeters;
-            }
-            
-            //If the avatar is non-humanoid, return a constant
-            return 1.75f;
-        }
-        public static float AvatarHeightFromBones(VRCPlayerApi player)
+        // Kept here just in case someone was using the old method
+        public static float AvatarHeight(VRCPlayerApi player) => player.GetAvatarEyeHeightAsMeters();
+
+        public static Vector3 GetHeadPosition(VRCPlayerApi player)
+            => player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
+
+        public static Quaternion GetHeadRotation(VRCPlayerApi player)
+            => player.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).rotation;
+
+        public static Vector3 GetChestPosition(VRCPlayerApi player)
         {
-            //Old Method
-            //Doesn't work for models without bones
-            //Should perhaps add a better function to check for bones
-            var avatarHeight = 0.0f;
-            var head = player.GetBonePosition(HumanBodyBones.Head);
-            var neck = player.GetBonePosition(HumanBodyBones.Neck);
-            var hips = player.GetBonePosition(HumanBodyBones.Hips);
-            var upperleg = player.GetBonePosition(HumanBodyBones.RightUpperLeg);
-            var lowerleg = player.GetBonePosition(HumanBodyBones.RightLowerLeg);
-            var foot = player.GetBonePosition(HumanBodyBones.RightFoot);
-            avatarHeight += BoneDistance(head, neck);
-            avatarHeight += BoneDistance(neck, hips);
-            avatarHeight += BoneDistance(hips, upperleg);
-            avatarHeight += BoneDistance(upperleg, lowerleg);
-            avatarHeight += BoneDistance(lowerleg, foot);
-            return avatarHeight;
+            Vector3 chestPosition = player.GetBonePosition(HumanBodyBones.Chest);
+            if (IsBonePresent(chestPosition)) return chestPosition;
+            return Vector3.Lerp(player.GetPosition(), GetHeadPosition(player), CHEST_FRACTION);
         }
-        public static float BoneDistance(Vector3 bone1, Vector3 bone2)
-        {
-            return (bone1 - bone2).magnitude;
-        }
-        
-        public static float PlayerHeightFromTracking()
-        {
-            VRCPlayerApi localPlayer = Networking.LocalPlayer;
-            Vector3 headPosition = localPlayer.GetTrackingData(VRCPlayerApi.TrackingDataType.Head).position;
-            Vector3 playerPosition = localPlayer.GetPosition();
-            float height = headPosition.y - playerPosition.y;
-            return height;
-        }
+
+        public static bool IsBonePresent(Vector3 bonePosition)
+            => !(bonePosition.x == 0.0f && bonePosition.y == 0.0f && bonePosition.z == 0.0f);
     }
 }

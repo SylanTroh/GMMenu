@@ -1,5 +1,4 @@
 ﻿
-using JetBrains.Annotations;
 using UdonSharp;
 using UnityEngine;
 using VRC.SDK3.Data;
@@ -12,10 +11,8 @@ namespace Sylan.GMMenu
     {
         public GameObject PlayerPanelTemplate;
         public Transform PlayerListContent;
-        [NotNull] GMMenuToggle menuToggle;
-        [NotNull] Teleporter teleporter;
-        [NotNull] WatchCamera watchCamera;
-        [NotNull] PlayerPermissions playerPermissions;
+        GMMenuToggle menuToggle;
+        PlayerPermissions playerPermissions;
 
         private DataList playerList = new DataList() { };
         private DataList playerNameList = new DataList() { };
@@ -26,8 +23,6 @@ namespace Sylan.GMMenu
         {
             menuToggle = gmMenu.GMMenuToggle;
             playerPermissions = gmMenu.PlayerPermissions;
-            teleporter = gmMenu.Teleporter;
-            watchCamera = gmMenu.WatchCamera;
 
             menuToggle.AddListener(this);
             //InitializePlayerList(); VRChat fires OnPlayerJoined Events on world join so this is not needed
@@ -132,10 +127,7 @@ namespace Sylan.GMMenu
         void InstansiatePlayerPanel()
         {
             var panel = Instantiate(PlayerPanelTemplate, PlayerListContent).transform;
-            PlayerPanel playerPanel = panel.GetComponent<PlayerPanel>();
-            playerPanel.teleporter = teleporter;
-            playerPanel.watchCamera = watchCamera;
-            Utils.ArrayUtils.Append(ref panels, playerPanel);
+            Utils.ArrayUtils.Append(ref panels, panel.GetComponent<PlayerPanel>());
         }
         public void ClearSelectedPlayers()
         {

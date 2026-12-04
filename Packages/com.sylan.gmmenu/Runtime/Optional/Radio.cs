@@ -33,6 +33,7 @@ namespace Sylan.AudioManager
 
         public override void OnPlayerRestored(VRCPlayerApi player)
         {
+            if (radioManager.audioSettingManager == null) return;
             if (player != Networking.GetOwner(gameObject)) return;
             radioManager.UpdateRadioChannelSetting(player);
         }

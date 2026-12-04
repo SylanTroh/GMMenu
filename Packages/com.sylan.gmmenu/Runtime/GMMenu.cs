@@ -1,5 +1,4 @@
 ﻿using UdonSharp;
-using UnityEditor;
 using UnityEngine;
 #if !COMPILER_UDONSHARP && UNITY_EDITOR
 using VRC.SDKBase.Editor.BuildPipeline;
@@ -17,8 +16,14 @@ namespace Sylan.GMMenu
         private GMMenuToggle gmMenuToggle;
         public GMMenuToggle GMMenuToggle { get { return gmMenuToggle; } }
         [SerializeField]
+        private MenuTabManager menuTabManager;
+        public MenuTabManager MenuTabManager { get { return menuTabManager; } }
+        [SerializeField]
         private MessageSyncManager messageSyncManager;
         public MessageSyncManager MessageSyncManager { get { return messageSyncManager; } }
+        [SerializeField]
+        private MessageLog messageLog;
+        public MessageLog MessageLog { get { return messageLog; } }
         [SerializeField]
         private VoiceModeManager voiceModeManager;
         public VoiceModeManager VoiceModeManager { get { return voiceModeManager; } }

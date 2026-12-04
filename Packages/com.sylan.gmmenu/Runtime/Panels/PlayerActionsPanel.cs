@@ -1,112 +1,71 @@
-﻿
-using JetBrains.Annotations;
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
-using VRC.SDKBase;
-using VRC.Udon;
 using UnityEngine.UI;
+using VRC.SDKBase;
 
 namespace Sylan.GMMenu
 {
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class PlayerActionsPanel : GMMenuPart
     {
-        [NotNull] MessageSyncManager messageSyncManager;
-        [SerializeField, NotNull] Text status;
+        [SerializeField] private Text status;
+        [SerializeField] private string statusCategory = "PlayerRequest";
+        private int _category;
+        private float _nextStatusRefreshTime = -1f;
         void Start()
         {
-            messageSyncManager = gmMenu.MessageSyncManager;
+            if (!gmMenu.MessageSyncManager.TryGetCategoryIndex(statusCategory, out _category))
+            {
+                Debug.LogError($"[PlayerActionsPanel] No message category named {statusCategory}.");
+                return;
+            }
 
-            SendCustomEventDelayedSeconds(nameof(EnableNewMessageListener), 0.0f);
+            SendCustomEventDelayedFrames(nameof(EnableNewMessageListener), 1);
         }
         public void EnableNewMessageListener()
         {
-            messageSyncManager.AddListener(this);
+            gmMenu.MessageSyncManager.AddListener(this);
         }
-        public void SetMessageEmergency()
-        {
-            if(messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_URGENT)
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_URGENT);
-            SetStatus();
-        }
-        public void SetMessageRoll()
-        {
-            if (messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_ROLL)
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_ROLL);
-            SetStatus();
-        }
-        public void SetMessageQuestion()
-        {
-            if (messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_QUESTION)
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_QUESTION);
-            SetStatus();
-        }
-        public void SetMessageSilent()
-        {
-            if (messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_SILENT)
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_SILENT);
-            SetStatus();
-        }
-        public void SetMessageGMRadio()
-        {
-            if (messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_GMRADIO)
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_NULL);
-            else
-                messageSyncManager.SetMessage(Networking.LocalPlayer, MessageData.MESSAGE_GMRADIO);
-            SetStatus();
-        }
-        public void OnMessageUpdate()
-        {
-            SetStatus();
-        }
-        void SetStatus()
-        {
-            if(messageSyncManager.GetLocalMessageValue() == MessageData.MESSAGE_NULL)
-            {
-                status.text = "";
-                return;
-            }
-            if (!messageSyncManager.GetLocalMessageData().IsRead())
-            {
-                status.text = PrintStatus(messageSyncManager.GetLocalMessageValue());
-                status.text += "Waiting for GM";
-                return;
-            }
-            if(Time.time-messageSyncManager.GetLocalMessageData().timeRead < 60.0f)
-            {
-                status.text = "GM Present";
-                return;
-            }
-            status.text = "";
-        }
-        public string PrintStatus(int message)
-        {
-            switch (message)
-            {
-                case MessageData.MESSAGE_EMPTY:
-                    return "";
-                case MessageData.MESSAGE_URGENT:
-                    return "Urgent assistance requested: ";
-                case MessageData.MESSAGE_ROLL:
-                    return "Need a roll: ";
-                case MessageData.MESSAGE_QUESTION:
-                    return "Question: ";
-                case MessageData.MESSAGE_SILENT:
-                    return "Join Silently: ";
-                case MessageData.MESSAGE_GMRADIO:
-                    return "GM Radio requested: ";
 
-                default:
-                    return "Invalid Messge.";
-            }
+        public void OnNewMessage() => SetStatus();
+        public void OnMessageUpdate() => SetStatus();
+
+        private void SetStatus()
+        {
+            status.text = BuildStatusText();
+        }
+
+        private string BuildStatusText()
+        {
+            MessageData message = gmMenu.MessageSyncManager.GetLocalMessageData();
+            if (message == null) return "";
+            int type = message.GetActiveEntryType(_category);
+            if (type == MessageData.MESSAGE_NULL) return "";
+            string statusText = gmMenu.MessageSyncManager.GetTypeStatusText(type);
+            if (string.IsNullOrEmpty(statusText)) return "";
+            if (!message.IsActiveEntryRead(_category)) return statusText + " Waiting for GM";
+
+            float readAge = (float)Networking.CalculateServerDeltaTime(Networking.GetServerTimeInSeconds(), message.GetActiveEntryReadTime(_category));
+            float remainingTime = gmMenu.MessageSyncManager.GetTypeStatusExpireAfterRead(type) - readAge;
+            if (remainingTime <= 0f) return "";
+            ScheduleStatusRefresh(remainingTime);
+            return statusText + " GM Present";
+        }
+
+        private void ScheduleStatusRefresh(float delay)
+        {
+            float refreshTime = Time.time + delay;
+            if (_nextStatusRefreshTime >= 0f && refreshTime >= _nextStatusRefreshTime) return;
+            _nextStatusRefreshTime = refreshTime;
+            SendCustomEventDelayedSeconds(nameof(_RefreshStatus), delay);
+        }
+
+        private const float STATUS_REFRESH_TOLERANCE = 0.1f;
+        public void _RefreshStatus()
+        {
+            if (_nextStatusRefreshTime < 0f || Time.time + STATUS_REFRESH_TOLERANCE < _nextStatusRefreshTime) return;
+            _nextStatusRefreshTime = -1f;
+            SetStatus();
         }
     }
 }

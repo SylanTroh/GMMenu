@@ -16,13 +16,9 @@ namespace Sylan.GMMenu
 
         public void DrawPanel(VRCPlayerApi p)
         {
-            player = p;
-            name = player.playerId.ToString();
-            transform.localRotation = Quaternion.Euler(0.0f, 0.0f, 0.0f);
+            SetPlayer(p);
 
-            playerName.text = player.displayName;
-
-            WatchCamera.SetThumbnailUV(image, thumbnailID);
+            playerName.text = Player.displayName;
 
             SetBorderColor();
 
@@ -30,17 +26,12 @@ namespace Sylan.GMMenu
         }
         public void ToggleSelectPlayer()
         {
-            selected = gmMenu.PlayerSelector.ToggleSelection(player);
-            if (selected)
-            {
-                backgroundImage.color = selectedColor;
-                return;
-            }
+            Selected = gmMenu.PlayerSelector.ToggleSelection(Player);
             SetBorderColor();
         }
         public void ClearSelectedPlayer()
         {
-            selected = false;
+            Selected = false;
             SetBorderColor();
         }
     }

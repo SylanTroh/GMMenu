@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using UdonSharp;
+﻿using UdonSharp;
 using UnityEngine;
 using UnityEngine.UI;
 using VRC.SDKBase;
@@ -9,18 +8,27 @@ namespace Sylan.GMMenu
     [UdonBehaviourSyncMode(BehaviourSyncMode.None)]
     public class WatchCamera : GMMenuPart
     {
+        // An arbitrary height that I used to calibrate the scale of the transform when first creating the menu.
+        private const float REFERENCE_EYE_HEIGHT = 1.61f;
+
+        private const float WATCH_CAMERA_HEIGHT = 0.55f;
+        private const float WATCH_CAMERA_DISTANCE = 1.25f;
+        private const float THUMBNAIL_CAMERA_DISTANCE = 0.6f;
+
+        [SerializeField] private float watchUpdateInterval = 0.1f;
+
         private Camera watchCamera;
         private Camera thumbnailCamera;
-        [FieldChangeCallback(nameof(CameraEnabled))]
-        private bool _cameraEnabled = false;
+        private bool _isWatching = false;
+        private bool _isWatchUpdateScheduled = false;
         public GameObject watchCameraPanel;
         private UdonSharpBehaviour[] WatchCameraEventListeners = new UdonSharpBehaviour[0];
 
         [SerializeField] RenderTexture thumbnailTexture;
         [SerializeField] RenderTexture watchTexture;
 
-        [NotNull] GMMenuToggle menuToggle;
-        [NotNull] PlayerPermissions permissions;
+        GMMenuToggle menuToggle;
+        PlayerPermissions permissions;
 
         private VRCPlayerApi player;
         /// <summary>
@@ -70,47 +78,37 @@ namespace Sylan.GMMenu
             VRCPlayerApi.GetPlayers(playerList);
             SendUpdateThumbnailIDEvent();
         }
-        public bool CameraEnabled
-        {
-            set
-            {
-                if (!value)
-                {
-                    Debug.Log("[MenuWatchPlayer]: Set camera enabled false");
-                    _cameraEnabled = false;
-                    return;
-                }
-                Debug.Log("[MenuWatchPlayer]: Set camera enabled true");
-                _cameraEnabled = true;
-            }
-            get => _cameraEnabled;
-        }
         public void WatchOn()
         {
             watchCameraPanel.SetActive(true);
-            if (!CameraEnabled)
+            _isWatching = true;
+            if (_isWatchUpdateScheduled)
             {
-                CameraEnabled = true;
-                UpdateWatch();
+                UpdateWatchSingle();
                 return;
             }
-            UpdateWatchSingle();
+            _isWatchUpdateScheduled = true;
+            _UpdateWatch();
         }
         public void WatchOff()
         {
             watchCameraPanel.SetActive(false);
-            CameraEnabled = false;
+            _isWatching = false;
         }
         public void WatchPlayer(VRCPlayerApi p)
         {
             player = p;
             WatchOn();
         }
-        public void UpdateWatch()
+        public void _UpdateWatch()
         {
-            if (!CameraEnabled) return;
+            if (!_isWatching)
+            {
+                _isWatchUpdateScheduled = false;
+                return;
+            }
             UpdateWatchSingle();
-            SendCustomEventDelayedSeconds(nameof(UpdateWatch), 3.0f);
+            SendCustomEventDelayedSeconds(nameof(_UpdateWatch), watchUpdateInterval);
         }
         public void UpdateWatchSingle()
         {
@@ -120,21 +118,17 @@ namespace Sylan.GMMenu
         }
         private void MoveWatchCamera()
         {
-            var headlocation = player.GetBonePosition(HumanBodyBones.Head);
-            var headrotation = player.GetBoneRotation(HumanBodyBones.Head);
-            transform.position = headlocation;
-            transform.rotation = Quaternion.Euler(0.0f, headrotation.eulerAngles.y, 0.0f);
-            float scale = (1.0f / 1.61f) * Utils.AvatarUtils.AvatarHeight(player);
-            watchCamera.transform.localPosition = new Vector3(0.0f, 0.25f * scale, -1.25f * scale);
+            Vector3 offset = new Vector3(0.0f, WATCH_CAMERA_HEIGHT, -WATCH_CAMERA_DISTANCE);
+            PositionCamera(watchCamera, player, Utils.AvatarUtils.GetChestPosition(player), offset);
         }
         public void UpdateThumbnailsOnce()
         {
             if (permissions.getPermissionLevel() < PlayerPermissions.PERMISSION_FACILITATOR) return;
             Debug.Log("[WatchCamera]: Updating Thumbnails");
             playerIsUpdated = new bool[playerIsUpdated.Length];
-            UpdateThumbnail();
+            _UpdateThumbnail();
         }
-        public void UpdateThumbnail()
+        public void _UpdateThumbnail()
         {
             int numUpdates = 0;
             for (int i = 0; i < playerList.Length; i++)
@@ -149,20 +143,23 @@ namespace Sylan.GMMenu
                 if (numUpdates >= updatesPerFrame)
                 {
                     if (i == playerList.Length - 1) return;
-                    SendCustomEventDelayedFrames(nameof(UpdateThumbnail), 1);
+                    SendCustomEventDelayedFrames(nameof(_UpdateThumbnail), 1);
                     return;
                 }
             }
         }
         private void MoveThumbnailCamera(VRCPlayerApi player, int i)
         {
-            var headlocation = player.GetBonePosition(HumanBodyBones.Head);
-            var headrotation = player.GetBoneRotation(HumanBodyBones.Head);
-            transform.position = headlocation;
-            transform.rotation = Quaternion.Euler(0.0f, headrotation.eulerAngles.y, 0.0f);
             thumbnailCamera.rect = new Rect((i % 9) * 0.1111111f, (i / 9) * 0.1111111f, 0.1111111f, 0.1111111f);
-            float scale = (1.0f / 1.61f) * Utils.AvatarUtils.AvatarHeight(player);
-            thumbnailCamera.transform.localPosition = new Vector3(0.0f, 0.04328103f * scale, 0.5929253f * scale);
+            Vector3 offset = new Vector3(0.0f, 0.0f, THUMBNAIL_CAMERA_DISTANCE);
+            PositionCamera(thumbnailCamera, player, Utils.AvatarUtils.GetHeadPosition(player), offset);
+        }
+        private void PositionCamera(Camera camera, VRCPlayerApi player, Vector3 target, Vector3 offset)
+        {
+            float scale = Utils.AvatarUtils.AvatarHeight(player) / REFERENCE_EYE_HEIGHT;
+            Quaternion facing = Quaternion.Euler(0.0f, Utils.AvatarUtils.GetHeadRotation(player).eulerAngles.y, 0.0f);
+            camera.transform.position = target + facing * (offset * scale);
+            camera.transform.LookAt(target);
         }
         public static void SetThumbnailUV(RawImage image, int i)
         {

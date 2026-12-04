@@ -3,7 +3,6 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 using VRC.Udon.Common;
-using JetBrains.Annotations;
 
 namespace Sylan.GMMenu
 {
@@ -15,7 +14,7 @@ namespace Sylan.GMMenu
         private bool inputLookDown = false;
         private bool inputLookUp = false;
         [Header("------Don't Touch------")]
-        [NotNull, SerializeField] private Canvas canvas;
+        [SerializeField] private Canvas canvas;
         private RectTransform canvasTransform;
         private UdonSharpBehaviour[] MenuToggleEventListeners = new UdonSharpBehaviour[0];
 

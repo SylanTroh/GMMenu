@@ -8,7 +8,8 @@
         "UdonSharp.Runtime",
         "UdonSharp.Editor",
         "UdonSharp.Lib",
-        "VRC.Udon.Serialization.OdinSerializer"
+        "VRC.Udon.Serialization.OdinSerializer",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
