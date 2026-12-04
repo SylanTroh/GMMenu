@@ -190,13 +190,13 @@ namespace Sylan.GMMenu
         /// Sending
         ///////////////////////////////////////
 
-        public void SendLocalMessage(int type)
+        public void SendMessage(int type)
         {
             if (_localMessageData == null) return;
             if (!IsValidType(type)) return;
             _localMessageData.Send(type);
         }
-        public void ClearLocalMessage(int type)
+        public void ClearMessage(int type)
         {
             if (_localMessageData == null) return;
             if (!IsValidType(type)) return;
