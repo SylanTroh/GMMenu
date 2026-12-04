@@ -59,7 +59,8 @@ namespace Sylan.GMMenu
         // Events
         public void OnMenuTabUpdate()
         {
-            if (IsVisible()) DrawLogs(true);
+            if(!IsContentVisible() || !gmMenu.MenuTabManager.IsOpen(this)) return;
+                ToggleLogView();
         }
 
         public void OnLogUpdate()
@@ -120,21 +121,21 @@ namespace Sylan.GMMenu
             DateTime currentLocalTime = DateTime.Now;
             for (int row = 0; row < rowCount; row++)
             {
-                if (row >= _rowTexts.Length) InstantiateRow();
+                if (row >= _rowTransforms.Length) InstantiateRow();
                 int index = firstIndex + row;
                 if (index >= count)
                 {
-                    _rowTexts[row].gameObject.SetActive(false);
+                    _rowTransforms[row].gameObject.SetActive(false);
                     continue;
                 }
                 _rowTransforms[row].anchoredPosition = new Vector2(0f, -index * _rowHeight);
                 _rowImages[row].color = ((index ^ _stripeParity) & 1) == 0 ? evenRowColor : oddRowColor;
                 _rowTexts[row].text = FormatLogEntry(messageLog, index, currentServerTime, currentLocalTime);
-                _rowTexts[row].gameObject.SetActive(true);
+                _rowTransforms[row].gameObject.SetActive(true);
             }
-            for (int row = rowCount; row < _rowTexts.Length; row++)
+            for (int row = rowCount; row < _rowTransforms.Length; row++)
             {
-                _rowTexts[row].gameObject.SetActive(false);
+                _rowTransforms[row].gameObject.SetActive(false);
             }
         }
 

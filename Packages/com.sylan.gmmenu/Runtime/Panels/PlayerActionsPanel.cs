@@ -14,7 +14,6 @@ namespace Sylan.GMMenu
         private float _nextStatusRefreshTime = -1f;
         void Start()
         {
-            statusCategory = "PlayerRequest";
             if (!gmMenu.MessageSyncManager.TryGetCategoryIndex(statusCategory, out _category))
             {
                 Debug.LogError($"[PlayerActionsPanel] No message category named {statusCategory}.");

@@ -42,7 +42,6 @@ namespace Sylan.GMMenu
         private void RegisterMessageTypes()
         {
             MessageType[] messageTypes = messageTypesRoot.GetComponentsInChildren<MessageType>(true);
-            Debug.Log($"Registering message types: {messageTypes.Length}");
             foreach (MessageType type in messageTypes)
             {
                 type.SetTypeIndex(RegisterMessageType(
