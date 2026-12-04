@@ -37,23 +37,23 @@ namespace Sylan.GMMenu
                 if (isLocalOnly && message != localMessageData) continue;
                 int category = _messageSyncManager.GetMessageCategory(i);
                 if (message.IsActiveEntryRead(category)) continue;
-                ShowIcon(message.GetActiveEntryType(category));
-                return;
+                if(ShowIcon(message.GetActiveEntryType(category))) return;
             }
         }
 
-        private void ShowIcon(int type)
+        private bool ShowIcon(int type)
         {
             string iconKey = _messageSyncManager.GetTypeIconKey(type);
-            if (iconKey == "") return;
+            if (iconKey == "") return false;
             Transform icon = messageIcons.Find(iconKey);
             if (icon == null)
             {
                 Debug.LogError($"[MessageHUD] No HUD icon named {iconKey} is configured.");
-                return;
+                return false;
             }
             hud.SetActive(true);
             icon.gameObject.SetActive(true);
+            return true;
         }
         void UpdateHUD()
         {
