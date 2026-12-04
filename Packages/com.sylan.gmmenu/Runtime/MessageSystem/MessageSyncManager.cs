@@ -12,7 +12,6 @@ namespace Sylan.GMMenu
     {
         [SerializeField] private Transform messageTypesRoot;
         private MessageData _localMessageData = null;
-        private UdonSharpBehaviour[] _newMessageEventListeners = new UdonSharpBehaviour[0];
         private MessageData[] _messageData = new MessageData[0];
         private int[] _messageCategories = new int[0];
 
@@ -31,6 +30,33 @@ namespace Sylan.GMMenu
         // Message Category Arrays
         private string[] _categoryNames = new string[0];
         private bool _typesRegistered;
+
+        // Listeners
+        private UdonSharpBehaviour[] _messageUpdateEventListeners = new UdonSharpBehaviour[0];
+
+        private UdonSharpBehaviour[] _messageListeners = new UdonSharpBehaviour[0];
+        private string[] _messageListenerEventNames = new string[0];
+        private int[] _messageListenerTypes = new int[0];
+        private int[] _messageListenerCategories = new int[0];
+
+        private double _localJoinTime;
+        private bool _hasLocalJoinTime;
+
+        private bool _isForwardingMessage;
+        private VRCPlayerApi _receivedMessageSender;
+        private double _receivedMessageSentTime;
+        private int _receivedMessageType = MessageData.MESSAGE_NULL;
+
+        void Start()
+        {
+            EnsureRegistered();
+            _localJoinTime = Networking.GetServerTimeInSeconds();
+            _hasLocalJoinTime = true;
+        }
+
+        ///////////////////////////////////////
+        /// Message Types
+        ///////////////////////////////////////
 
         private void EnsureRegistered()
         {
@@ -103,6 +129,12 @@ namespace Sylan.GMMenu
             category = -1;
             return false;
         }
+        internal bool TryGetTypeIndex(MessageType type, out int typeIndex)
+        {
+            EnsureRegistered();
+            typeIndex = type.GetTypeIndex();
+            return typeIndex >= 0 && typeIndex < GetTypeCount();
+        }
         internal int GetTypeCategory(int type) => _typeCategory[type];
         internal bool GetTypeIsToggleMessage(int type) => _typeIsToggleMessage[type];
         internal int GetTypePriority(int type) => _typePriority[type];
@@ -116,10 +148,16 @@ namespace Sylan.GMMenu
         public string PrintMessage(int type, string playerName)
             => GetTypeMessageText(type).Replace("{player}", playerName);
 
-        void Start()
+        private bool IsValidType(int type)
         {
-            EnsureRegistered();
+            if (type >= 0 && type < GetTypeCount()) return true;
+            Debug.LogError($"[MessageSyncManager] Invalid message type {type}.");
+            return false;
         }
+
+        ///////////////////////////////////////
+        /// Player Message Data
+        ///////////////////////////////////////
 
         public void RegisterMessageData(VRCPlayerApi player, MessageData messageData)
         {
@@ -148,6 +186,10 @@ namespace Sylan.GMMenu
         [Obsolete("Use GetLocalMessageData() instead")]
         public MessageData GetLocalMessage() => GetLocalMessageData();
 
+        ///////////////////////////////////////
+        /// Sending
+        ///////////////////////////////////////
+
         public void SendLocalMessage(int type)
         {
             if (_localMessageData == null) return;
@@ -160,12 +202,10 @@ namespace Sylan.GMMenu
             if (!IsValidType(type)) return;
             _localMessageData.ClearCategory(GetTypeCategory(type));
         }
-        private bool IsValidType(int type)
-        {
-            if (type >= 0 && type < GetTypeCount()) return true;
-            Debug.LogError($"[MessageSyncManager] Invalid message type {type}.");
-            return false;
-        }
+
+        ///////////////////////////////////////
+        /// Message Sorting
+        ///////////////////////////////////////
 
         internal int GetMessageCount() => _messageCategories.Length;
         internal MessageData GetMessageData(int index) => _messageData[index];
@@ -217,20 +257,111 @@ namespace Sylan.GMMenu
             }
         }
 
-        //Events
+        ///////////////////////////////////////
+        /// Message Update Events
+        ///////////////////////////////////////
+
         public void SendNewMessageEvent()
         {
             SortMessages();
-            Utils.Events.SendEvent("OnNewMessage", _newMessageEventListeners);
+            Utils.Events.SendEvent("OnNewMessage", _messageUpdateEventListeners);
         }
         public void SendMessageUpdateEvent()
         {
             SortMessages();
-            Utils.Events.SendEvent("OnMessageUpdate", _newMessageEventListeners);
+            Utils.Events.SendEvent("OnMessageUpdate", _messageUpdateEventListeners);
         }
         public void AddListener(UdonSharpBehaviour b)
         {
-            Utils.ArrayUtils.Append(ref _newMessageEventListeners, b);
+            Utils.ArrayUtils.Append(ref _messageUpdateEventListeners, b);
+        }
+
+        ///////////////////////////////////////
+        /// Message Listeners
+        ///////////////////////////////////////
+
+        private const int LISTEN_TO_ANY = -1;
+
+        public void AddMessageTypeListener(MessageType type, UdonSharpBehaviour listener, string eventName)
+        {
+            if (type == null || !TryGetTypeIndex(type, out int typeIndex))
+            {
+                Debug.LogError($"[MessageSyncManager] Cannot add a message listener for an unregistered MessageType: {type}.");
+                return;
+            }
+            RegisterMessageListener(typeIndex, LISTEN_TO_ANY, listener, eventName);
+        }
+
+        public void AddMessageCategoryListener(string categoryName, UdonSharpBehaviour listener, string eventName)
+        {
+            if (!TryGetCategoryIndex(categoryName, out int category))
+            {
+                Debug.LogError($"[MessageSyncManager]  Cannot add a message listener for an unregistered message category: {categoryName}.");
+                return;
+            }
+            RegisterMessageListener(LISTEN_TO_ANY, category, listener, eventName);
+        }
+
+        public void AddMessageListener(UdonSharpBehaviour listener, string eventName)
+            => RegisterMessageListener(LISTEN_TO_ANY, LISTEN_TO_ANY, listener, eventName);
+
+        private void RegisterMessageListener(int type, int category, UdonSharpBehaviour listener, string eventName)
+        {
+            if (listener == null)
+            {
+                Debug.LogError("[MessageSyncManager] Tried to add message listener to a null behaviour.");
+                return;
+            }
+            if (string.IsNullOrEmpty(eventName))
+            {
+                Debug.LogError("[MessageSyncManager] Tried to add message listener without an event name.");
+                return;
+            }
+            Utils.ArrayUtils.Append(ref _messageListeners, listener);
+            Utils.ArrayUtils.Append(ref _messageListenerEventNames, eventName);
+            Utils.ArrayUtils.Append(ref _messageListenerTypes, type);
+            Utils.ArrayUtils.Append(ref _messageListenerCategories, category);
+        }
+
+        public VRCPlayerApi GetReceivedMessageSender() => IsForwardingMessageEvent() ? _receivedMessageSender : null;
+        public double GetReceivedMessageSentTime() => IsForwardingMessageEvent() ? _receivedMessageSentTime : 0;
+        public int GetReceivedMessageType() => IsForwardingMessageEvent() ? _receivedMessageType : MessageData.MESSAGE_NULL;
+        public bool IsReceivedMessageOfType(MessageType type) => GetReceivedMessageType() == type.GetTypeIndex();
+
+        private bool IsForwardingMessageEvent()
+        {
+            if (_isForwardingMessage) return true;
+            Debug.LogError("[MessageSyncManager] Tried to get received message outside of message forwarding loop.");
+            return false;
+        }
+
+        internal void ForwardMessageToListeners(VRCPlayerApi sender, int type, double sentTime)
+        {
+            if (!_hasLocalJoinTime) return;
+            if (Networking.CalculateServerDeltaTime(sentTime, _localJoinTime) < 0) return;
+
+            int category = GetTypeCategory(type);
+            _isForwardingMessage = true;
+            _receivedMessageSender = sender;
+            _receivedMessageSentTime = sentTime;
+            _receivedMessageType = type;
+            for (int i = 0; i < _messageListeners.Length; i++)
+            {
+                if (!CheckIfListening(i, type, category)) continue;
+                _messageListeners[i].SendCustomEvent(_messageListenerEventNames[i]);
+            }
+            _receivedMessageSender = null;
+            _receivedMessageSentTime = 0;
+            _receivedMessageType = MessageData.MESSAGE_NULL;
+            _isForwardingMessage = false;
+        }
+
+        private bool CheckIfListening(int listener, int type, int category)
+        {
+            int listenerType = _messageListenerTypes[listener];
+            int listenerCategory = _messageListenerCategories[listener];
+            return (listenerType == LISTEN_TO_ANY || listenerType == type)
+                && (listenerCategory == LISTEN_TO_ANY || listenerCategory == category);
         }
 
         // Quicksort is no longer necessary ;_;

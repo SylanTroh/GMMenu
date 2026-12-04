@@ -137,6 +137,7 @@ namespace Sylan.GMMenu
             {
                 if (_entryIds[i] <= _lastSeenId) continue;
                 _messageLog.AppendLogEntry(owner, _entryIds[i], _entryTypes[i], _entrySentTimes[i]);
+                _messageSyncManager.ForwardMessageToListeners(owner, _entryTypes[i], _entrySentTimes[i]);
                 if (GetActiveEntryIndex(GetEntryCategory(i)) == i) hasNewActiveEntry = true;
                 _lastSeenId = _entryIds[i];
             }
