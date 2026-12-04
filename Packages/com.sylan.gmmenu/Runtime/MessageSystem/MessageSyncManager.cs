@@ -167,7 +167,7 @@ namespace Sylan.GMMenu
             return false;
         }
 
-        internal int GetSortedMessageCount() => _messageCategories.Length;
+        internal int GetMessageCount() => _messageCategories.Length;
         internal MessageData GetMessageData(int index) => _messageData[index];
         internal int GetMessageCategory(int index) => _messageCategories[index];
 

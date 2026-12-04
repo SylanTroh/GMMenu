@@ -30,7 +30,7 @@ namespace Sylan.GMMenu
         {
             DisableHUD();
             MessageData localMessageData = _messageSyncManager.GetLocalMessageData();
-            int count = _messageSyncManager.GetSortedMessageCount();
+            int count = _messageSyncManager.GetMessageCount();
             for (int i = 0; i < count; i++)
             {
                 MessageData message = _messageSyncManager.GetMessageData(i);

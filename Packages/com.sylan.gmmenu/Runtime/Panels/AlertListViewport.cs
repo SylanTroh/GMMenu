@@ -71,7 +71,7 @@ namespace Sylan.GMMenu
 
         private void UpdateViewport()
         {
-            int count = _messageSyncManager.GetSortedMessageCount();
+            int count = _messageSyncManager.GetMessageCount();
             for (int i = 0; i < count; i++)
             {
                 if (i >= _panels.Length) InstantiateMessagePanel();
