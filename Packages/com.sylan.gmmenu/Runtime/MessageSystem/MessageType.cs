@@ -27,15 +27,15 @@ namespace Sylan.GMMenu
 
         private int _typeIndex = -1;
 
-        internal string Category => category;
-        internal bool IsToggleMessage => isToggleMessage;
-        internal int Priority => priority;
-        internal float ExpireAfterRead => expireAfterRead;
-        internal float ExpireAfterSent => expireAfterSent;
-        internal float StatusExpireAfterRead => statusExpireAfterRead;
-        internal string MessageText => messageText;
-        internal string StatusText => statusText;
-        internal GameObject HudIcon => hudIcon;
+        internal string Category() => category;
+        internal bool IsToggleMessage() => isToggleMessage;
+        internal int Priority() => priority;
+        internal float ExpireAfterRead() => expireAfterRead;
+        internal float ExpireAfterSent() => expireAfterSent;
+        internal float StatusExpireAfterRead() => statusExpireAfterRead;
+        internal string MessageText() => messageText;
+        internal string StatusText() => statusText;
+        internal GameObject HudIcon() => hudIcon;
 
         internal bool IsEnabled() => gameObject.activeInHierarchy;
 

@@ -45,17 +45,16 @@ namespace Sylan.GMMenu
             Debug.Log($"Registering message types: {messageTypes.Length}");
             foreach (MessageType type in messageTypes)
             {
-                Debug.Log($"[MessageSyncManager] {type.name}: '{type.Category} '{type.MessageText}'");
                 type.SetTypeIndex(RegisterMessageType(
-                    type.Category,
-                    type.IsToggleMessage,
-                    type.Priority,
-                    type.ExpireAfterRead,
-                    type.ExpireAfterSent,
-                    type.StatusExpireAfterRead,
-                    type.MessageText,
-                    type.StatusText,
-                    type.HudIcon != null ? type.HudIcon.name : ""));
+                    type.Category(),
+                    type.IsToggleMessage(),
+                    type.Priority(),
+                    type.ExpireAfterRead(),
+                    type.ExpireAfterSent(),
+                    type.StatusExpireAfterRead(),
+                    type.MessageText(),
+                    type.StatusText(),
+                    type.HudIcon() != null ? type.HudIcon().name : ""));
             }
         }
 
